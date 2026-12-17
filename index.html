@@ -170,6 +170,25 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </style>
 
 <style>
+.kv{position:relative;width:100%;aspect-ratio:941/1672;background:#e9d3ad url(kitchen.jpg) center/100% 100% no-repeat;border-radius:16px;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.hs{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border-radius:12px;padding:3px}
+.hs:active{background:rgba(255,255,255,.28)}
+.hs .nm{background:rgba(58,31,20,.8);color:#fff;font-size:10.5px;line-height:1.5;border-radius:999px;padding:0 7px;white-space:nowrap}
+.hs .bd{position:absolute;top:3px;right:3px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;font-size:11px;line-height:20px;background:var(--red);color:#fff}
+.hs .bd.ok{background:var(--ok)}.hs .bd.warn{background:var(--warn);color:var(--ink)}
+.hs.alert{box-shadow:inset 0 0 0 3px var(--bad);animation:hsp .7s infinite alternate}
+@keyframes hsp{to{box-shadow:inset 0 0 0 1px var(--bad)}}
+.hs .chip{background:rgba(255,253,248,.92);border-radius:999px;padding:0 7px;font-size:10.5px;white-space:nowrap}
+.hs .panel{display:flex;gap:3px;background:rgba(42,46,51,.88);border-radius:10px;padding:4px;margin-bottom:auto;margin-top:6px}
+.hs .panel .pt{font-size:6.5px;width:3.2em;height:3.2em}.hs .panel .pt.empty{background:#555c63}
+.hs .panel .fr{display:block;font-size:6px}.hs .panel .oil{display:block;width:28px;height:18px;border-radius:4px;background:#e7b947}
+.hs .asmv{margin-top:auto;margin-bottom:4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:40%;justify-content:flex-end}
+.hs i.d-pc{display:block;width:40px;height:28px}.hs i.d-trash{display:block;width:24px;height:30px}
+.win{position:absolute;left:19.8%;top:7.7%;width:62.4%;height:8.8%;display:flex;align-items:flex-end;gap:2px;padding:0 4px;overflow:hidden;
+ background:linear-gradient(90deg,transparent calc(21% - 3px),#d9b48a calc(21% - 3px) calc(21% + 3px),transparent 0 calc(48% - 3px),#d9b48a 0 calc(48% + 3px),transparent 0 calc(75% - 3px),#d9b48a 0 calc(75% + 3px),transparent 0),linear-gradient(#cfe8f5,#eef7fa 70%,#f6e7cf)}
+.win .lane{display:flex;align-items:flex-end;flex:1}.win .lane.wt{justify-content:flex-end}
+.win .ppl{transform:scale(.58);transform-origin:bottom center;margin:0 -11px -2px}
+.win .wmsg{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#5a7a88}
 /* 作業画面 */
 .station{border-radius:18px;padding:14px;background:#3a3f45;color:#fff}
 .station.steel{background:linear-gradient(#cfd5da,#aeb6bd);color:var(--ink)}
@@ -460,30 +479,30 @@ S.kitchen=()=>{
   const prepTotal=Object.keys(PREP).reduce((a,k)=>a+prepN(k),0);
   const top=G.phase==='prep'?`<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b>開店準備中</b><div class="mute">時間制限なし。仕込みが終わったら営業開始。</div></div>${btn('openShop','','営業開始','btn red')}</div>`
    :G.phase==='close'?`<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b>閉店作業中</b><div class="mute">廃棄・清掃・発注をして結果を確認</div></div>${btn('toResult','','営業結果へ','btn red')}</div>`:'';
-  return `${top}<div class="kit">
-  <button class="cust" data-a="go" data-v="${line.length?'reg':'serve'}">
-    <span class="lab l">レジ待ち</span><span class="lab r">受け取り待ち</span>
-    ${!line.length&&!wait.length?`<span class="empty">${G.phase==='open'?'お客さんを待っています':G.phase==='prep'?'開店前':'閉店'}</span>`:''}
+  const fr=G.fry[0],ready=G.cust.filter(c=>c.st==='wait'&&canServe(c)).length;
+  const fx=Object.keys(STOCK).filter(i=>expired(i)),fxL=l=>fx.filter(i=>STOCK[i].loc===l).length;
+  // hs(行き先, 名前, 左%, 上%, 幅%, 高さ%, バッジ, 中身, 追加クラス)
+  const hs=(go,nm,x,y,w,h,b='',inner='',cls='')=>`<button class="hs ${cls}" data-a="go" data-v="${go}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${nm}">${inner}${b}<span class="nm">${nm}</span></button>`;
+  return `${top}<div class="kv">
+  <button class="win" data-a="go" data-v="${line.length?'reg':'serve'}" aria-label="お客さん">
+    ${!line.length&&!wait.length?`<span class="wmsg">${G.phase==='open'?'お客さんを待っています':G.phase==='prep'?'開店前':'閉店'}</span>`:''}
     <div class="lane">${line.map(person).join('')}</div><div class="lane wt">${wait.map(person).join('')}</div>
   </button>
-  <div class="ctr">
-    ${tile('reg','レジ','<div class="d-reg"></div>',bd(line.length),has('reg')?'alert':'')}
-    ${tile('reg','決済端末','<div class="d-term"></div>')}
-    ${tile('serve','商品提供',`<span class="tag">${G.shelf.length}品</span>`,bd(G.cust.filter(c=>c.st==='wait'&&canServe(c)).length,'ok'))}
-  </div>
-  ${tile('grill','グリル',`<div class="gr">${G.grill.map(patty).join('')}</div>`,'',has('grill')?'alert':'')}
-  ${tile('asm','組み立て台',`<div class="stk" style="font-size:4px">${stk(orderedLayers(G.asm.items))}</div>${G.asm.target?`<span class="tag">${MENU[G.asm.target].n}</span>`:''}`,'',G.asm.wrong?'alert':'')}
-  ${tile('drink','ドリンク','<div class="d-drink"></div>',G.drink.st==='full'?bd('済','warn'):G.drink.st==='pour'?bd('注','ok'):'',has('drink')?'alert':'')}
-  ${tile('fryer','フライヤー',fryArt,'',has('fryer')?'alert':'')}
-  ${tile('store','食材保管庫',`<span class="tag">パティ${prepN('patty')}</span><span class="tag">レタス${prepN('lettuce')}</span><span class="tag">トマト${prepN('tomato')}</span>`,'',has('store')?'alert':'')}
-  ${tile('fridge','冷蔵庫','<div class="d-box"></div>',bd(Object.keys(STOCK).filter(i=>STOCK[i].loc==='fridge'&&expired(i)).length,'warn'))}
-  ${tile('warmer','ポテト保温器',`<div class="fr" style="font-size:7px"></div><b>${warmN()}</b>`,'',has('warmer')?'alert':'')}
-  ${tile('cut','カット台','<div class="d-board"></div>',G.cut.k?bd('…','warn'):'')}
-  ${tile('freezer','冷凍庫','<div class="d-frz"></div>')}
-  ${tile('wrap','包装台','<div class="d-wrap"></div>',bd(G.wrapQ.length,'warn'))}
-  ${tile('pc','管理用パソコン','<div class="d-pc"></div>')}
-  ${tile('shelfS','常温棚','<div class="d-shelf"></div>')}
-  ${tile('trash','ゴミ箱','<div class="d-trash"></div>')}
+  ${hs('freezer','冷凍庫',0,9,17,21,bd(fxL('freezer'),'warn'))}
+  ${hs('reg','レジ',19,14.5,20,8,bd(line.length),'',has('reg')?'alert':'')}
+  ${hs('serve','商品提供',58,14,29,9,bd(ready,'ok'),`<span class="chip">${G.shelf.length}品</span>`)}
+  ${hs('shelfS','常温棚',84,5,16,18,bd(fxL('shelf'),'warn'))}
+  ${hs('wrap','包装台',31,23.5,30,8,bd(G.wrapQ.length,'warn'))}
+  ${hs('grill','グリル',0,30,22,25,'',`<span class="panel">${G.grill.map(patty).join('')}</span>`,has('grill')?'alert':'')}
+  ${hs('drink','ドリンク',80,28,20,24,G.drink.st==='full'?bd('完','warn'):G.drink.st==='pour'?bd('注','ok'):G.drink.st!=='none'?bd('…','ok'):'','',has('drink')?'alert':'')}
+  ${hs('asm','組み立て台',31,35,38,33,'',`<span class="asmv">${G.asm.target?`<span class="chip">${MENU[G.asm.target].n}</span>`:''}<span class="stk" style="font-size:5px">${stk(orderedLayers(G.asm.items))}</span></span>`,G.asm.wrong?'alert':'')}
+  ${hs('fryer','フライヤー',0,55.5,20,12,'',`<span class="panel">${fr.st==='empty'?'<i class="oil"></i>':`<i class="fr ${fr.st==='fry'&&fr.t>=T.fryBurn?'burnt':fr.st==='fry'&&fr.t<T.fry?'raw':''}"></i>`}</span>`,has('fryer')?'alert':'')}
+  ${hs('warmer','ポテト保温器',0,68,22,14,'',`<span class="chip">${warmN()}</span>`,has('warmer')?'alert':'')}
+  ${hs('cut','カット台',0,84,20,14,G.cut.k?bd('…','warn'):'')}
+  ${hs('store','食材保管庫',28,69.5,44,11,'',`<span class="chip">パティ${prepN('patty')}・レタス${prepN('lettuce')}・トマト${prepN('tomato')}</span>`,has('store')?'alert':'')}
+  ${hs('fridge','冷蔵庫',80,55,20,37,bd(fxL('fridge'),'warn'))}
+  ${hs('pc','管理用パソコン',20,84,22,12,'','<i class="d-pc"></i>')}
+  ${hs('trash','ゴミ箱',60,84,18,12,G.today.wasteN?bd(G.today.wasteN,'warn'):'','<i class="d-trash"></i>')}
   </div>${G.phase==='close'?`<div class="card" style="margin-top:10px"><div class="row"><div style="flex:1"><b>清掃</b><div class="mute">${G.clean?'きれいになりました':'閉店後にキッチンを清掃します'}</div></div>${btn('clean','',G.clean?'清掃済み':'清掃する','btn sub',G.clean)}</div></div>`:''}`;
 };
 S.grill=()=>{
