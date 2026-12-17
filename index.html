@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ハンバーガー屋さん</title>
-<meta name="claude:search" content="お客さんの注文票を見ながら、バンズ・パティ・チーズ・レタス・トマトなどの具材を下から順番にタップして積み、制限時間60秒でできるだけ多くハンバーガーを作るスマホ向けのアクションゲーム。正解が続くとコンボでスコアが増え、間違えると作り直しになります。赤とからし色のダイナー風の画面で、ハイスコアは端末に保存されます。">
+<title>ハンバーガーショップ</title>
+<meta name="claude:search" content="ハンバーガーショップの店員兼経営者になって、接客・レジ・パティを焼く・ポテトを揚げる・野菜を切る・バーガーを組み立てる・ドリンクを注ぐ・包装・商品提供を同時進行するスマホ縦画面の店舗経営シミュレーションゲーム。9時から22時の営業を約7分で行い、閉店後に売上と利益を確認して食材を発注し、翌日へ進みます。キッチンを見下ろす暖かい色の画面で、進行は端末に保存されます。">
 <meta name="theme-color" content="#c8322b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="バーガー屋">
@@ -13,226 +13,794 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
-:root{color-scheme:light;--red:#c8322b;--redd:#8f1f1a;--mus:#f4b731;--cream:#fff4dc;--ink:#3a1f14;--wood:#b9773f}
+:root{color-scheme:light;--red:#c8322b;--redd:#8f1f1a;--mus:#f4b731;--cream:#fff6e3;--paper:#fffdf8;--ink:#3a1f14;--mute:#8a7062;--line:#ecd9b8;--tile:#f3e2c2;--ok:#3f9a3a;--warn:#e9a21b;--bad:#d2352b;--steel:#b9c0c6}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--red)}
-body{margin:0;min-height:100svh;color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
- background:repeating-linear-gradient(90deg,var(--red) 0 34px,#d8443b 34px 68px)}
+html{background:#e9d3ad}
+body{margin:0;min-height:100svh;color:var(--ink);font:15px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ background:repeating-conic-gradient(#efdcb8 0 25%,#e6cea4 0 50%) 0 0/48px 48px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 [hidden]{display:none!important}
 .pop{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
-main{max-width:560px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px)}
-.big{display:block;width:100%;min-height:60px;border-radius:999px;background:var(--mus);color:var(--ink);font-size:22px;box-shadow:0 6px 0 #b9811a,0 12px 20px -8px rgba(0,0,0,.4)}
-.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b9811a}
+#app{max-width:560px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
+<div id="app">
 
 <style>
-/* 具材の描き方（1em = 基準の大きさ） */
+/* 上部の共通表示 */
+#top{position:sticky;top:0;z-index:20;background:var(--red);color:var(--cream);padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;box-shadow:0 3px 0 var(--redd)}
+.tb{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.2}
+.tb .day{background:var(--cream);color:var(--red);border-radius:8px;padding:3px 7px;font-size:13px}
+.tb .clock{font-size:22px;letter-spacing:.02em}
+.tb .phase{font-size:14px}
+.tb .st{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto}
+.tb .st b{font-size:15px}
+.tb .pz{min-width:44px;min-height:40px;border-radius:10px;background:rgba(0,0,0,.2);font-size:12px}
+#notes{display:flex;gap:6px;overflow-x:auto;padding-top:6px;scrollbar-width:none}
+#notes:empty{display:none}
+.nt{flex:none;min-height:32px;border-radius:999px;padding:4px 11px;font-size:12px;background:var(--cream);color:var(--ink);display:flex;align-items:center;gap:5px}
+.nt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.nt.warn::before{background:var(--warn)}
+.nt.bad{background:#ffe1dc}.nt.bad::before{background:var(--bad);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+#view{flex:1;padding:10px 10px calc(env(safe-area-inset-bottom) + 84px)}
+#back{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:20;width:min(540px,calc(100% - 20px));min-height:52px;border-radius:999px;background:var(--ink);color:var(--cream);font-size:17px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px;font-size:14px;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.on{opacity:.95}#toast.bad{background:var(--bad)}
+</style>
+<header id="top" hidden><div class="tb" id="tb"></div><div id="notes"></div></header>
+<main id="view"></main>
+<button id="back" hidden data-a="go" data-v="kitchen">キッチンへ戻る</button>
+<div id="toast"></div>
+
+<style>
+/* 共通部品 */
+h2{margin:2px 0 8px;font-size:22px;font-family:"Mochiy Pop One",sans-serif;font-weight:400;display:flex;align-items:center;gap:8px}
+h3{margin:12px 0 6px;font-size:15px}
+.card{background:var(--paper);border-radius:16px;padding:12px;box-shadow:0 3px 0 var(--line)}
+.card+.card{margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;border-radius:14px;padding:6px 14px;background:var(--mus);color:var(--ink);font-size:15px;box-shadow:0 4px 0 #b9811a}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #b9811a}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd)}
+.btn.sub{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line)}
+.btn.bad{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+.btn.wide{width:100%;font-size:18px;min-height:56px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick{min-height:72px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:12px;text-align:center}
+.pick.on{box-shadow:inset 0 0 0 3px var(--red),0 3px 0 var(--line)}
+.pick small{color:var(--mute);font-size:11px}
+.pick.zero small{color:var(--bad)}
+.mute{color:var(--mute);font-size:13px}
+.gauge{height:8px;border-radius:9px;background:#eadcc4;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.gauge.warn i{background:var(--warn)}.gauge.bad i{background:var(--bad)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:var(--tile)}
+.tag.bad{background:#ffe1dc;color:var(--bad)}.tag.warn{background:#fff0c7;color:#8a5a00}.tag.ok{background:#e2f3dc;color:#2c6b28}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bubble{position:relative;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3);font-size:15px}
+.err{color:var(--bad);font-weight:800}
+</style>
+
+<style>
+/* 食材・バーガーの描き方（画像素材が届いたら差し替える） */
 .stk{display:flex;flex-direction:column-reverse;align-items:center;width:10em}
 .L{width:100%;margin-top:-.12em;position:relative}
 .L:last-child{margin-top:0}
 .bunB{height:1.1em;width:94%;background:linear-gradient(#e9a352,#c97b2c);border-radius:.25em .25em .7em .7em}
-.bunT{height:2.4em;width:96%;border-radius:5em 5em .35em .35em;background:radial-gradient(ellipse at 50% 120%,#c97b2c 30%,transparent 31%),radial-gradient(circle at 30% 35%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 55% 25%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 70% 45%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 42% 55%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 20% 60%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 82% 65%,#fff3d6 .12em,transparent .13em),linear-gradient(#f0b462,#d0852f);box-shadow:inset 0 -.25em 0 rgba(120,60,10,.25)}
-.patty{height:1.1em;width:100%;border-radius:.55em;background:radial-gradient(circle at 20% 40%,#7a4630 .1em,transparent .12em),radial-gradient(circle at 60% 60%,#7a4630 .1em,transparent .12em),radial-gradient(circle at 80% 30%,#7a4630 .08em,transparent .1em),linear-gradient(#6b3a24,#4a2415)}
-.cheese{height:.5em;width:102%;background:#f6c431;clip-path:polygon(0 0,100% 0,100% 100%,86% 100%,80% 210%,74% 100%,40% 100%,33% 260%,26% 100%,0 100%);overflow:visible;z-index:2}
-.cheese::after{content:"";position:absolute;left:24%;top:100%;width:10%;height:.55em;background:#f6c431;border-radius:0 0 .3em .3em}
+.bunT{height:2.3em;width:96%;border-radius:5em 5em .35em .35em;background:radial-gradient(circle at 30% 35%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 55% 25%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 70% 45%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 42% 55%,#fff3d6 .12em,transparent .13em),linear-gradient(#f0b462,#d0852f);box-shadow:inset 0 -.25em 0 rgba(120,60,10,.25)}
+.patty{height:1.1em;width:100%;border-radius:.55em;background:radial-gradient(circle at 20% 40%,#7a4630 .1em,transparent .12em),radial-gradient(circle at 60% 60%,#7a4630 .1em,transparent .12em),linear-gradient(#6b3a24,#4a2415)}
+.cheese{height:.45em;width:104%;background:#f6c431;clip-path:polygon(0 0,100% 0,100% 100%,82% 100%,76% 220%,70% 100%,34% 100%,28% 240%,22% 100%,0 100%);z-index:2}
 .lettuce{height:.6em;width:108%;background:radial-gradient(circle at 50% 0,#7fd14a .32em,transparent .33em) 0 0/.6em .6em repeat-x,linear-gradient(transparent 45%,#5fae32 45%);border-radius:.2em}
 .tomato{height:.55em;width:92%;display:flex;gap:4%}
-.tomato::before,.tomato::after{content:"";flex:1;border-radius:.3em;background:radial-gradient(circle at 50% 50%,#ff8a6e .12em,transparent .13em) 0 0/.8em 100%,#e0412f}
-.onion{height:.38em;width:90%;border-radius:.2em;background:repeating-linear-gradient(90deg,#f3e6f6 0 1.3em,#c79ad6 1.3em 1.45em);box-shadow:0 0 0 .08em #b688c8}
-.bacon{height:.42em;width:104%;border-radius:.3em;background:repeating-linear-gradient(90deg,#b8372c 0 .7em,#f0b7a0 .7em .95em,#c8473a .95em 1.6em);transform:rotate(-1.5deg)}
-.pickle{height:.38em;width:80%;background:radial-gradient(ellipse at center,#5e9a2a 45%,#3f7a1a 46%,#3f7a1a 60%,transparent 62%) 0 0/2em 100% repeat-x}
-.egg{height:.6em;width:88%;border-radius:1em;background:radial-gradient(ellipse at 50% 50%,#ffb51c .7em,#fffdf5 .74em)}
-
-/* タイトル */
-#title{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;color:var(--cream)}
-#title h1{margin:0;font-size:clamp(38px,11vw,54px);line-height:1.1;text-shadow:0 4px 0 var(--redd)}
-#title .sign{background:var(--cream);color:var(--red);padding:4px 18px;border-radius:999px;font-size:15px}
-.hero{font-size:clamp(17px,5.4vw,26px);margin:8px 0;filter:drop-shadow(0 14px 14px rgba(0,0,0,.3));animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.howto{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 16px;font-size:15px;text-align:left;max-width:360px}
-.howto b{color:var(--mus)}
-#title .best{font-size:15px;opacity:.9}
-#title .big{max-width:320px}
+.tomato::before,.tomato::after{content:"";flex:1;border-radius:.3em;background:radial-gradient(circle,#ff8a6e .12em,transparent .13em) 0 0/.8em 100%,#e0412f}
+.ketchup{height:.3em;width:78%;border-radius:.3em;background:#c9201a;z-index:2}
+.L.bad{outline:.12em solid var(--bad);outline-offset:.05em}
+/* 状態の違う食材 */
+.pt{width:3.6em;height:3.6em;border-radius:50%;background:#d98a8a;box-shadow:inset 0 -.3em 0 rgba(0,0,0,.15)}
+.pt.raw{background:radial-gradient(circle at 30% 30%,#f0a9a0 .2em,transparent .25em),#d97f7a}
+.pt.a{background:conic-gradient(#9a5a3c var(--p),#d97f7a 0)}
+.pt.flip{background:#7a4630}
+.pt.b{background:conic-gradient(#5a2e1c var(--p),#8a5638 0)}
+.pt.done{background:radial-gradient(circle at 30% 40%,#7a4630 .15em,transparent .2em),#5a2e1c}
+.pt.over{background:#3f2014}
+.pt.burnt{background:radial-gradient(circle at 40% 40%,#333 .4em,transparent .5em),#151010}
+.fr{width:4.2em;height:3em;border-radius:.4em;background:repeating-linear-gradient(80deg,#f7d36b 0 .35em,#e8b23f .35em .5em)}
+.fr.raw{background:repeating-linear-gradient(80deg,#f4efe0 0 .35em,#ddd4bd .35em .5em)}
+.fr.burnt{background:repeating-linear-gradient(80deg,#6b3d16 0 .35em,#3b2310 .35em .5em)}
 </style>
-<section id="title">
-  <span class="sign pop">OPEN</span>
-  <h1 class="pop">ハンバーガー<br>屋さん</h1>
-  <div class="hero"><div class="stk" id="heroStk"></div></div>
-  <div class="howto">注文票のとおりに、<b>下から順番</b>に具材をタップして積もう。60秒でたくさん作ろう。まちがえると作り直し！</div>
-  <button class="big pop" id="startBtn">お店をひらく</button>
-  <div class="best" id="bestT"></div>
-</section>
 
 <style>
-/* プレイ画面 */
-#play{flex:1;display:flex;flex-direction:column;gap:10px}
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--cream);font-size:14px}
-.bar b{display:block;font-size:26px;line-height:1.1}
-.bar .r{text-align:right}
-.timer{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mus) var(--p,100%),rgba(0,0,0,.25) 0);font-size:26px}
-.timer span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--red)}
-.timer.low span{color:var(--mus);animation:pulse .5s infinite alternate}
-@keyframes pulse{to{transform:scale(1.12)}}
-.counter{position:relative;flex:1;min-height:300px;border-radius:22px;background:var(--cream);box-shadow:inset 0 -70px 0 #e7cfa3,0 10px 0 var(--redd);display:grid;grid-template-columns:auto 1fr;gap:6px;padding:14px;overflow:hidden}
-.guest{display:flex;flex-direction:column;align-items:center;gap:8px;width:118px}
-.face{position:relative;width:74px;height:74px;border-radius:50%;background:#f6cfa6;transition:transform .2s}
-.face::before{content:"";position:absolute;inset:-6px -4px 44% -4px;border-radius:40px 40px 8px 8px;background:var(--hair,#4a2c1c)}
-.face i{position:absolute;top:42px;width:8px;height:9px;border-radius:50%;background:var(--ink)}
-.face i:nth-child(1){left:22px}.face i:nth-child(2){right:22px}
-.face u{position:absolute;left:28px;top:56px;width:18px;height:9px;border-radius:0 0 18px 18px;background:#b8402f}
-.face.mad u{top:60px;height:6px;border-radius:18px 18px 0 0}
-.face.happy{transform:translateY(-6px) rotate(-4deg)}
-.ticket{width:100%;background:#fff;border-radius:6px;padding:8px 6px 10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35);text-align:center;font-size:12px;transform:rotate(-2deg)}
-.ticket .stk{font-size:10.5px;margin:4px auto 0}
-.ticket .no{font-size:12px;color:var(--red)}
-.side{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
-.plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;min-height:100%}
-.plate::after{content:"";width:13em;height:1.4em;border-radius:50%;background:radial-gradient(ellipse,#fff 55%,#d9d4ca 57%,#fff 70%);box-shadow:0 6px 10px -4px rgba(0,0,0,.35);font-size:15px;margin-top:-6px}
-.plate .stk{font-size:15px;position:relative;z-index:1}
-.plate .L{animation:drop .18s ease-out}
-@keyframes drop{from{transform:translateY(-40px);opacity:.3}}
-.plate.shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
-.msg{position:absolute;top:10px;right:12px;left:132px;text-align:center;font-size:24px;color:var(--red);opacity:0;transition:opacity .2s;z-index:3;text-shadow:0 2px 0 #fff}
-.msg.on{opacity:1}
-.combo{position:absolute;top:44px;right:14px;font-size:13px;background:var(--mus);border-radius:999px;padding:2px 10px}
-.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ing{background:var(--cream);border-radius:14px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 6px;font-size:12px;box-shadow:0 5px 0 var(--redd)}
-.ing:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
-.ing .stk{font-size:5.4px;width:10em;justify-content:center;min-height:2.6em}
-.tools{display:flex;gap:8px}
-.tools button{flex:1;min-height:44px;border-radius:999px;color:var(--cream);background:rgba(0,0,0,.22);font-size:14px}
+/* キッチン全体画面 */
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.cust{grid-column:1/-1;position:relative;min-height:112px;border-radius:16px;background:linear-gradient(#bfe2f2 0 60%,#9ccbe0 60%);display:flex;align-items:flex-end;gap:4px;padding:8px 8px 0;overflow:hidden}
+.cust .lane{display:flex;align-items:flex-end;gap:4px;flex:1}
+.cust .lane.wt{justify-content:flex-end}
+.cust .lab{position:absolute;top:5px;font-size:11px;color:#2c5566;background:rgba(255,255,255,.7);border-radius:8px;padding:0 6px}
+.cust .lab.l{left:8px}.cust .lab.r{right:8px}
+.cust .empty{position:absolute;inset:0;display:grid;place-items:center;color:#2c5566;font-size:13px}
+.ppl{position:relative;display:flex;flex-direction:column;align-items:center;width:52px}
+.ppl .face{position:relative;width:38px;height:38px;border-radius:50%;background:#f6cfa6;z-index:1}
+.ppl .face::before{content:"";position:absolute;inset:-3px -2px 45% -2px;border-radius:20px 20px 4px 4px;background:var(--hair)}
+.ppl .face i{position:absolute;top:21px;width:4px;height:5px;border-radius:50%;background:var(--ink)}
+.ppl .face i:first-child{left:11px}.ppl .face i:nth-child(2){right:11px}
+.ppl .face u{position:absolute;left:14px;top:28px;width:10px;height:5px;border-radius:0 0 10px 10px;background:#b8402f}
+.ppl .face.m1 u{height:2px;border-radius:0;top:30px}
+.ppl .face.m2 u,.ppl .face.m3 u,.ppl .face.m4 u{top:30px;height:4px;border-radius:10px 10px 0 0}
+.ppl .face.m3{background:#f4b896}.ppl .face.m4{background:#f09a7e}
+.ppl .body{width:46px;height:26px;border-radius:18px 18px 0 0;background:var(--shirt);margin-top:-3px}
+.ppl .no{position:absolute;top:-2px;right:-2px;z-index:2;background:var(--ink);color:#fff;border-radius:8px;font-size:10px;padding:0 4px}
+.ppl .pg{position:absolute;bottom:4px;left:6px;right:6px;height:4px;border-radius:4px;background:rgba(255,255,255,.6);overflow:hidden;z-index:2}
+.ppl .pg i{display:block;height:100%;background:var(--ok)}
+.ppl .pg.warn i{background:var(--warn)}.ppl .pg.bad i{background:var(--bad)}
+.ctr{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#8a4b2a;border-radius:14px;padding:7px;box-shadow:inset 0 -5px 0 #6b361b}
+.eq{position:relative;min-height:96px;border-radius:14px;background:var(--paper);box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px 5px;font-size:12px;overflow:hidden}
+.eq .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%;font-size:7px;gap:3px;flex-wrap:wrap}
+.eq .nm{font-size:12px;line-height:1.2}
+.eq .bd{position:absolute;top:4px;right:4px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;font-size:11px;line-height:20px;background:var(--red);color:#fff}
+.eq .bd.ok{background:var(--ok)}.eq .bd.warn{background:var(--warn);color:var(--ink)}
+.eq.alert{box-shadow:0 0 0 3px var(--bad),0 3px 0 var(--line);animation:pulse .7s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 1px var(--bad),0 3px 0 var(--line)}}
+.eq.dim{opacity:.55}
+.dev{border-radius:6px}
+.d-reg{width:46px;height:30px;background:linear-gradient(#5a6670 0 40%,#2f3940 40%);border-radius:6px 6px 3px 3px}
+.d-term{width:22px;height:34px;background:#2f3940;border-radius:5px;box-shadow:inset 0 0 0 3px #48545e}
+.d-pc{width:46px;height:32px;background:#2b4b6b;border:4px solid #3a3f45;border-radius:4px}
+.d-trash{width:28px;height:34px;background:#7c8790;border-radius:3px 3px 8px 8px;box-shadow:inset 0 5px 0 #5c666e}
+.d-box{width:40px;height:44px;border-radius:6px;background:#dfe6ea;box-shadow:inset 0 0 0 3px #b8c3c9,inset 0 -16px 0 #c9d3d8}
+.d-frz{width:40px;height:44px;border-radius:6px;background:#d3e6f2;box-shadow:inset 0 0 0 3px #9cbcd0}
+.d-shelf{width:44px;height:44px;background:repeating-linear-gradient(#a8713f 0 3px,transparent 3px 14px);border-left:3px solid #a8713f;border-right:3px solid #a8713f}
+.d-board{width:50px;height:30px;border-radius:5px;background:#e9c88d;box-shadow:inset 0 -4px 0 #c9a061}
+.d-wrap{width:44px;height:30px;background:repeating-linear-gradient(45deg,#fff 0 6px,#f6d6a4 6px 12px);border-radius:3px}
+.d-drink{width:44px;height:44px;border-radius:6px;background:linear-gradient(#c8322b 0 35%,#3a3f45 35%);position:relative}
+.gr{display:flex;gap:4px;background:#3a3f45;border-radius:6px;padding:5px}
+.gr .pt{width:2.6em;height:2.6em;font-size:8px}
+.gr .pt.empty{background:#555c63}
+.fy{display:flex;gap:4px;background:#9aa3aa;border-radius:6px;padding:5px}
+.fy .fr{font-size:6px}
+.fy .oil{width:30px;height:24px;border-radius:4px;background:#e7b947}
 </style>
-<section id="play" hidden>
-  <div class="bar">
-    <div>スコア<b class="pop" id="scoreT">0</b></div>
-    <div class="timer pop" id="timer"><span id="timeT">60</span></div>
-    <div class="r">完成<b class="pop" id="madeT">0</b></div>
-  </div>
-  <div class="counter">
-    <div class="guest">
-      <div class="face" id="face"><i></i><i></i><u></u></div>
-      <div class="ticket"><div class="no pop" id="noT">注文 1</div><div class="stk" id="orderStk"></div></div>
-    </div>
-    <div class="side"><div class="plate" id="plate"><div class="stk" id="plateStk"></div></div></div>
-    <div class="msg pop" id="msg"></div>
-    <div class="combo pop" id="comboT" hidden></div>
-  </div>
-  <div class="pad" id="pad"></div>
-  <div class="tools"><button id="trashBtn">作り直す</button><button id="soundBtn">音：オン</button><button id="quitBtn">閉店する</button></div>
-</section>
 
 <style>
-#result{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;color:var(--cream)}
-#result h2{margin:0;font-size:34px}
-.card{background:var(--cream);color:var(--ink);border-radius:22px;padding:18px 22px;width:min(100%,360px);box-shadow:0 10px 0 var(--redd)}
-.card .sc{font-size:56px;line-height:1.1;color:var(--red)}
-.card .row{display:flex;justify-content:space-between;border-top:2px dashed #e7cfa3;padding:8px 0;font-size:16px}
-.new{background:var(--mus);color:var(--ink);border-radius:999px;padding:2px 14px;font-size:15px}
-#result .big{max-width:320px}
-#result .link{color:var(--cream);text-decoration:underline;font-size:15px;min-height:44px}
+/* 作業画面 */
+.station{border-radius:18px;padding:14px;background:#3a3f45;color:#fff}
+.station.steel{background:linear-gradient(#cfd5da,#aeb6bd);color:var(--ink)}
+.station.wood{background:#c89a5c;color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slot{min-height:140px;border-radius:14px;background:#2a2e33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:13px;padding:8px}
+.slot .pt,.slot .fr{font-size:15px}
+.slot .gauge{width:80%}
+.slot.hot{box-shadow:inset 0 0 0 3px var(--mus)}
+.slot.burn{box-shadow:inset 0 0 0 3px var(--bad)}
+.stat{font-size:13px;font-weight:800}
+.plate{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:170px;padding-bottom:8px}
+.plate .stk{font-size:15px}
+.plate::after{content:"";width:12em;height:1.2em;border-radius:50%;background:radial-gradient(ellipse,#fff 55%,#d9d4ca 57%,#fff 70%);margin-top:-6px;font-size:15px}
+.need{display:flex;flex-wrap:wrap;gap:4px}
+.need span{border-radius:8px;padding:2px 7px;font-size:12px;background:var(--tile)}
+.need span.got{background:#e2f3dc;color:#2c6b28}
+.cupbox{display:flex;justify-content:center;align-items:flex-end;gap:16px;min-height:150px}
+.cup{position:relative;width:62px;height:86px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:#fff;overflow:hidden}
+.cup i{position:absolute;left:0;right:0;bottom:0;background:#5a2412}
+.cup.ice::after{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:40%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.75) 0 8px,transparent 8px 16px)}
+.cuplid{width:70px;height:8px;border-radius:4px;background:#e9eef1;margin-bottom:-2px}
+.straw{position:absolute;left:38px;top:-30px;width:6px;height:40px;background:#d23;border-radius:3px}
+.board{min-height:150px;border-radius:14px;background:#e9c88d;box-shadow:inset 0 -6px 0 #c9a061;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;color:var(--ink)}
+.veg{width:80px;height:80px;border-radius:50%}
+.veg.lettuce{background:radial-gradient(circle at 40% 40%,#b8ea86,#5fae32)}
+.veg.tomato{background:radial-gradient(circle at 40% 40%,#ff7a5c,#d0301f)}
+.veg.cut{clip-path:polygon(0 0,45% 0,45% 100%,0 100%,0 0,55% 0,100% 0,100% 100%,55% 100%,55% 0)}
+.taps{display:flex;gap:6px}
+.taps i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.15)}
+.taps i.on{background:var(--red)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bill{min-height:54px;border-radius:10px;font-size:15px;background:#e8e2cf;box-shadow:0 3px 0 #c8bfa3}
+.bill.k{background:#d9e8d4;box-shadow:0 3px 0 #a9c29f}
+.bill.c{border-radius:999px;background:#eadfb8}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.keys button{min-height:50px;border-radius:10px;background:#3a3f45;color:#fff;font-size:20px}
+.disp{background:#1f3b2a;color:#7dff9a;border-radius:10px;padding:8px 12px;font-size:26px;text-align:right;font-family:ui-monospace,monospace;letter-spacing:.05em}
+.ord{display:flex;flex-direction:column;gap:6px}
+.oc{border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;text-align:left;width:100%}
+.oc.on{box-shadow:inset 0 0 0 3px var(--red)}
+.tray{min-height:90px;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:#d7a35e;box-shadow:inset 0 0 0 4px #b98443}
+.tray.bag{background:#c9a675;box-shadow:inset 0 0 0 4px #a3804f;border-radius:6px 6px 14px 14px}
+.it{border-radius:10px;background:#fff;padding:6px 8px;font-size:12px;min-height:40px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;border-radius:999px;padding:0 14px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);font-size:13px}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:10px;background:var(--tile);font-size:18px}
+.step b{min-width:34px;text-align:center}
 </style>
-<section id="result" hidden>
-  <h2 class="pop">本日の営業おわり</h2>
-  <div class="card">
-    <div>スコア</div>
-    <div class="sc pop" id="rScore">0</div>
-    <div id="rNew" hidden><span class="new pop">ハイスコア更新！</span></div>
-    <div class="row"><span>作ったバーガー</span><b id="rMade">0個</b></div>
-    <div class="row"><span>最大コンボ</span><b id="rCombo">0</b></div>
-    <div class="row"><span>ハイスコア</span><b id="rBest">0</b></div>
-  </div>
-  <button class="big pop" id="againBtn">もう一回</button>
-  <button class="link" id="homeBtn">タイトルへ</button>
-</section>
 
-</main>
+<style>
+/* タイトル・結果・一時停止 */
+.title{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:20px}
+.title h1{margin:0;font-size:clamp(34px,10vw,48px);line-height:1.1;color:var(--red);text-shadow:0 3px 0 #fff}
+.title .hero{font-size:clamp(16px,5vw,22px);filter:drop-shadow(0 12px 12px rgba(0,0,0,.25))}
+.title .menu{display:flex;flex-direction:column;gap:12px;width:min(100%,320px)}
+.cover{position:fixed;inset:0;z-index:50;background:rgba(40,20,10,.65);display:grid;place-items:center;padding:20px}
+.cover .card{width:min(100%,360px);text-align:center}
+.big{font-size:38px;line-height:1.1}
+.res td:first-child{color:var(--mute)}
+.stars{color:var(--warn);font-size:22px;letter-spacing:2px}
+</style>
+
 <script>
 {
-const ING={bunB:'下バンズ',patty:'パティ',cheese:'チーズ',lettuce:'レタス',tomato:'トマト',onion:'たまねぎ',bacon:'ベーコン',pickle:'ピクルス',egg:'たまご',bunT:'上バンズ'};
-const PAD=['bunB','patty','cheese','lettuce','tomato','onion','bacon','pickle','egg','bunT'];
-const MID=['patty','cheese','lettuce','tomato','onion','bacon','pickle','egg'];
-const HAIR=['#4a2c1c','#1f1a17','#c9862f','#7b3b2a','#e2c27a','#5b6c8f','#b04a6b'];
-const KEY='burger-best',TIME=60;
-const $=i=>document.getElementById(i);
-const stk=a=>a.map(k=>`<div class="L ${k}"></div>`).join('');
-let best=0;try{best=+localStorage.getItem(KEY)||0}catch(e){}
-let st=null,timer=0,sound=true,ac=null;
+/* ===== データ（未決定の値は仮データ。ここを書き換えれば調整できる） ===== */
+const SAVE_KEY='hbshop-save-v1';
+const OPEN_SEC=420, OPEN_MIN=540, CLOSE_MIN=1320; // 9:00〜22:00 を現実420秒で進める
+const START_MONEY=30000;
 
-$('heroStk').innerHTML=stk(['bunB','patty','cheese','lettuce','tomato','bunT']);
-$('pad').innerHTML=PAD.map(k=>`<button class="ing" data-k="${k}"><div class="stk">${stk([k])}</div>${ING[k]}</button>`).join('');
-const showBest=()=>$('bestT').textContent=best?`ハイスコア ${best}`:'';
-showBest();
+// 仕入れる在庫品。loc＝保管場所、life＝日数（0は期限なし）、pack＝発注単位
+const STOCK={
+ bunB:{n:'下バンズ',loc:'shelf',cap:60,price:20,life:4},
+ bunT:{n:'上バンズ',loc:'shelf',cap:60,price:20,life:4},
+ pattyF:{n:'冷凍パティ',loc:'freezer',cap:80,price:60,life:30},
+ cheese:{n:'スライスチーズ',loc:'fridge',cap:60,price:20,life:10},
+ lettuceH:{n:'レタス（1玉）',loc:'fridge',cap:10,price:160,life:4},
+ tomatoW:{n:'トマト（1個）',loc:'fridge',cap:12,price:60,life:4},
+ potatoF:{n:'冷凍ポテト（1袋）',loc:'freezer',cap:20,price:300,life:60},
+ ketchupB:{n:'ケチャップ（予備）',loc:'fridge',cap:10,price:400,life:30},
+ saltB:{n:'塩（予備）',loc:'shelf',cap:10,price:150,life:0},
+ colaS:{n:'コーラ原液（予備）',loc:'shelf',cap:6,price:1500,life:0},
+ cup:{n:'カップ',loc:'shelf',cap:200,price:5,life:0},
+ lid:{n:'蓋',loc:'shelf',cap:200,price:2,life:0},
+ straw:{n:'ストロー',loc:'shelf',cap:200,price:1,life:0},
+ wrap:{n:'包装紙',loc:'shelf',cap:200,price:3,life:0},
+ frybox:{n:'ポテト容器',loc:'shelf',cap:200,price:4,life:0},
+ bag:{n:'紙袋',loc:'shelf',cap:200,price:5,life:0},
+};
+// 発注画面の品目（バンズは上下セット）
+const BUY=[
+ {id:'bun',n:'バンズ（上下セット）',ids:['bunB','bunT'],pack:10,price:40},
+ {id:'pattyF',pack:10},{id:'cheese',pack:10},{id:'lettuceH',pack:1},{id:'tomatoW',pack:1},{id:'potatoF',pack:1},
+ {id:'ketchupB',pack:1},{id:'saltB',pack:1},{id:'colaS',pack:1},
+ {id:'cup',pack:50},{id:'lid',pack:50},{id:'straw',pack:50},{id:'wrap',pack:50},{id:'frybox',pack:50},{id:'bag',pack:50},
+];
+const LOC={fridge:'冷蔵庫',freezer:'冷凍庫',shelf:'常温棚'};
+const INIT_STOCK={bunB:30,bunT:30,pattyF:40,cheese:20,lettuceH:3,tomatoW:4,potatoF:6,ketchupB:2,saltB:2,colaS:1,cup:60,lid:60,straw:60,wrap:60,frybox:40,bag:40};
 
-function beep(f,d=.08,type='sine',v=.15){
-  if(!sound)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
-}
-const show=id=>['title','play','result'].forEach(s=>$(s).hidden=s!==id);
+// 残量を管理する調味料・原液（use＝1回で減る％）
+const GAUGE={ketchup:{n:'ケチャップ',spare:'ketchupB',use:4},salt:{n:'塩',spare:'saltB',use:10},cola:{n:'コーラ原液',spare:'colaS',use:4}};
+// 仕込み済み・調理済み（life＝営業中の秒数で使える時間、loss＝1個あたりの損失）
+const PREP={patty:{n:'焼けたパティ',cap:8,life:150,loss:60},lettuce:{n:'カットレタス',cap:16,life:260,loss:20,from:'lettuceH',yield:8},tomato:{n:'トマトスライス',cap:18,life:260,loss:10,from:'tomatoW',yield:6}};
+const WARM={cap:12,life:100,batch:4,loss:75};
+// 設備の初期値（第4段階で購入・強化できるようにする）
+const EQUIP={grill:2,fryer:1,knifeTaps:5};
+const T={grillA:6,grillB:6,grillOver:10,grillBurn:14,grillNear:11,fry:9,fryBurn:18,pour:3};
 
-function newOrder(){
-  const n=Math.min(2+Math.floor(st.made/3),7);
-  const mid=[];for(let i=0;i<n;i++)mid.push(MID[Math.floor(Math.random()*MID.length)]);
-  if(!mid.includes('patty'))mid[Math.floor(Math.random()*n)]='patty';
-  st.order=['bunB',...mid,'bunT'];st.stack=[];
-  $('orderStk').innerHTML=stk(st.order);
-  $('plateStk').innerHTML='';
-  $('noT').textContent=`注文 ${st.made+1}`;
-  const f=$('face');f.className='face';f.style.setProperty('--hair',HAIR[Math.floor(Math.random()*HAIR.length)]);
+// メニュー（rec＝必要食材と数量。順序は問わない）
+const MENU={
+ hb:{n:'ハンバーガー',price:300,kind:'burger',rec:{bunB:1,patty:1,ketchup:1,lettuce:1,tomato:1,bunT:1}},
+ cb:{n:'チーズバーガー',price:340,kind:'burger',rec:{bunB:1,patty:1,cheese:1,ketchup:1,bunT:1}},
+ fries:{n:'フライドポテト',price:250,kind:'fries'},
+ cola:{n:'コーラ',price:200,kind:'drink'},
+};
+const LAYER=['bunB','patty','cheese','ketchup','tomato','lettuce','bunT']; // 見た目の重なり順（下から）
+const AING={bunB:'下バンズ',patty:'パティ',cheese:'チーズ',lettuce:'レタス',tomato:'トマト',ketchup:'ケチャップ',bunT:'上バンズ'};
+
+// お客さん（仕様書の30種類から8種類を先に実装）
+const PAY={cash:'現金',card:'クレジットカード',touch:'タッチ決済',qr:'QRコード決済',emoney:'電子マネー'};
+const TYPES=[
+ {n:'急いでいる会社員',pat:.6,pay:'touch',hair:'#2b2b2b',shirt:'#3e5c8a',o:[['hb','cola'],['cb','cola'],['cb']]},
+ {n:'のんびりした会社員',pat:1.5,pay:'qr',hair:'#5a3a24',shirt:'#6d8a5a',o:[['hb','fries'],['cb','cola']]},
+ {n:'男子高校生',pat:1,pay:'cash',hair:'#1f1a17',shirt:'#2f3c5a',o:[['cb','cb','fries','cola'],['hb','fries','cola']]},
+ {n:'女子高校生',pat:1,pay:'emoney',hair:'#7b3b2a',shirt:'#e07a8a',o:[['fries','cola'],['hb','cola*']]},
+ {n:'大学生',pat:1.1,pay:'qr',hair:'#c9862f',shirt:'#7a5fae',o:[['cb','fries','cola'],['hb','fries']]},
+ {n:'常連のおじいさん',pat:1.3,pay:'cash',hair:'#d8d8d8',shirt:'#8a6a4a',o:[['hb']]},
+ {n:'節約家',pat:1,pay:'cash',hair:'#4a2c1c',shirt:'#9a9a9a',o:[['hb'],['fries'],['cola*']]},
+ {n:'子ども連れの親',pat:.9,pay:'card',hair:'#e2c27a',shirt:'#e0912f',o:[['hb','cb','fries','fries','cola'],['hb','fries','cola']]},
+];
+
+/* ===== 状態 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let G=null, scr='title', last={}, pressing=false, sound=true, ac=null, paused=false, seenNotes=new Set(), modal=null;
+try{sound=localStorage.getItem('hbshop-sound')!=='0'}catch(e){}
+
+function blankToday(){return{sales:0,buy:0,cost:0,waste:0,wasteN:0,refund:0,guests:0,served:0,cancel:0,times:[],sats:[],sold:{},used:{},miss:{reg:0,change:0,cook:0,serve:0}}}
+function newGame(){
+  G={v:1,day:1,money:START_MONEY,phase:'prep',t:0,inv:{},pend:{},gauge:{},prep:{patty:[],lettuce:[],tomato:[]},warm:[],
+    grill:Array.from({length:EQUIP.grill},()=>({st:'empty',t:0})),fry:Array.from({length:EQUIP.fryer},()=>({st:'empty',t:0})),
+    cut:{k:null,taps:0},asm:{target:null,items:{},wrong:false,cost:0},wrapQ:[],wrapSel:null,shelf:[],drink:{st:'none',ice:false,t:0,lid:false,straw:false},
+    pack:false,cust:[],nextArr:4,no:0,uid:0,reg:blankReg(),srv:{sel:null,cont:null,items:[]},today:blankToday(),hist:[],wasteLog:[],clean:false};
+  for(const id in INIT_STOCK)G.inv[id]=[{q:INIT_STOCK[id],exp:STOCK[id].life?G.day+STOCK[id].life-1:9999}];
+  for(const k in GAUGE)G.gauge[k]=100;
 }
-function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove('on'),700)}
-function draw(){
-  $('scoreT').textContent=st.score;$('madeT').textContent=st.made;
-  const left=Math.max(0,Math.ceil(st.left));$('timeT').textContent=left;
-  $('timer').style.setProperty('--p',(st.left/TIME*100)+'%');$('timer').classList.toggle('low',st.left<=10);
-  const c=$('comboT');c.hidden=st.combo<2;c.textContent=`${st.combo} コンボ`;
+function blankReg(){return{entry:[],dine:true,step:'input',key:'',given:0}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(G))}catch(e){}}
+function load(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+
+/* ===== 在庫 ===== */
+const okLot=(id,l)=>!STOCK[id].life||l.exp>=G.day;
+const stock=id=>(G.inv[id]||[]).filter(l=>okLot(id,l)).reduce((a,l)=>a+l.q,0);
+const expired=id=>(G.inv[id]||[]).filter(l=>!okLot(id,l)).reduce((a,l)=>a+l.q,0);
+function take(id,n=1){ // 古い在庫から自動で使う
+  const want=n;if(stock(id)<n)return false;
+  for(const l of G.inv[id]){if(!okLot(id,l)||!l.q)continue;const k=Math.min(l.q,n);l.q-=k;n-=k;if(!n)break}
+  G.inv[id]=G.inv[id].filter(l=>l.q>0);
+  G.today.cost+=STOCK[id].price*want;G.today.used[id]=(G.today.used[id]||0)+want;
+  return true;
 }
-function start(){
-  st={score:0,made:0,combo:0,maxCombo:0,left:TIME,order:[],stack:[],busy:false};
-  show('play');newOrder();draw();
-  let last=performance.now();clearInterval(timer);
-  timer=setInterval(()=>{const now=performance.now();st.left-=(now-last)/1000;last=now;if(st.left<=0){st.left=0;draw();end()}else draw()},100);
+const prepN=k=>G.prep[k].filter(e=>e>G.t).length;
+const prepX=k=>G.prep[k].filter(e=>e<=G.t).length;
+function takePrep(k){const i=G.prep[k].findIndex(e=>e>G.t);if(i<0)return false;G.prep[k].splice(i,1);return true}
+const warmN=()=>G.warm.filter(e=>e>G.t).length;
+function useGauge(k){const g=GAUGE[k];if(G.gauge[k]<g.use)return false;G.gauge[k]=Math.max(0,G.gauge[k]-g.use);return true}
+function refill(k){if(!take(GAUGE[k].spare))return toast(`${GAUGE[k].n}の予備がありません`,1);G.gauge[k]=100;beep(660);toast(`${GAUGE[k].n}を補充しました`)}
+function waste(name,qty,loss){if(!qty)return;G.today.waste+=loss;G.today.wasteN+=qty;G.wasteLog.unshift({day:G.day,name,qty,loss:Math.round(loss)});G.wasteLog.length=Math.min(G.wasteLog.length,200)}
+
+/* ===== 時刻 ===== */
+const gameMin=()=>OPEN_MIN+G.t*(CLOSE_MIN-OPEN_MIN)/OPEN_SEC;
+const hhmm=m=>`${Math.floor(m/60)}:${String(Math.floor(m%60)).padStart(2,'0')}`;
+function arrivalGap(){const h=gameMin()/60;let s=h>=11.5&&h<13.5?9:h>=17.5&&h<19.5?11:h<10||h>=21?28:17;return s*(.6+Math.random()*.8)}
+
+/* ===== お客さん ===== */
+function spawn(){
+  if(G.cust.filter(c=>c.st==='line').length>=4)return;
+  const ty=Math.floor(Math.random()*TYPES.length),t=TYPES[ty];
+  const items=pick(t.o).map(k=>k==='cola*'?{k:'cola',ice:false}:k==='cola'?{k:'cola',ice:Math.random()>.12}:{k});
+  G.cust.push({id:++G.uid,ty,items,pay:t.pay,dine:Math.random()<.6,st:'line',w:0,lim:45*t.pat});
+  G.today.guests++;beep(880,.06);
 }
-function tap(k){
-  if(!st||st.busy||st.left<=0)return;
-  const want=st.order[st.stack.length];
-  if(k===want){
-    st.stack.push(k);
-    $('plateStk').insertAdjacentHTML('beforeend',stk([k]));
-    beep(440+st.stack.length*60,.07,'triangle');
-    if(st.stack.length===st.order.length){
-      st.busy=true;st.made++;st.combo++;st.maxCombo=Math.max(st.maxCombo,st.combo);
-      const pts=st.order.length*10+(st.combo-1)*5;st.score+=pts;st.left=Math.min(TIME,st.left+2);
-      $('face').className='face happy';say(`+${pts} ありがとう！`);
-      beep(784,.1,'square',.08);setTimeout(()=>beep(1046,.15,'square',.08),90);
-      draw();setTimeout(()=>{st.busy=false;if(st.left>0)newOrder()},550);
+const total=items=>items.reduce((a,i)=>a+MENU[i.k].price,0);
+const itemName=i=>MENU[i.k].n+(i.k==='cola'&&!i.ice?'（氷なし）':'');
+function orderText(c){
+  const cnt={};c.items.forEach(i=>{const n=itemName(i);cnt[n]=(cnt[n]||0)+1});
+  return Object.entries(cnt).map(([n,q])=>q>1?`${n}を${q}つ`:n).join('と')+`、${c.dine?'店内で':'持ち帰りで'}お願いします。`;
+}
+const mood=c=>{const r=c.w/c.lim;return r<.3?0:r<.55?1:r<.75?2:r<.9?3:4};
+const MOOD=['笑顔','通常','不満','イライラ','怒り'];
+function sameItems(a,b){const key=x=>x.map(i=>i.k+(i.k==='cola'?(i.ice?'+':'-'):'')).sort().join();return key(a)===key(b)}
+function leave(c){
+  if(G.cust.find(x=>x.st==='line')===c)G.reg=blankReg();
+  c.st='gone';G.today.cancel++;
+  if(c.paid){G.money-=c.paid;G.today.refund+=c.paid;toast(`${c.no}番のお客さんが帰りました（返金 ${yen(c.paid)}）`,1)}
+  else toast(`${TYPES[c.ty].n}が待ちきれず帰りました`,1);
+  if(G.srv.sel===c.id)srvReset(true);
+  beep(150,.3,'sawtooth');
+}
+
+/* ===== 進行 ===== */
+let lastTs=performance.now();
+function tick(){
+  const now=performance.now(),dt=Math.min(.5,(now-lastTs)/1000);lastTs=now;
+  if(G&&G.phase!=='result'&&scr!=='title'&&!paused&&!modal){
+    for(const s of G.grill)if(s.st==='a'||s.st==='b')s.t+=dt;
+    for(const f of G.fry)if(f.st==='fry')f.t+=dt;
+    if(G.drink.st==='pour'){G.drink.t+=dt;if(G.drink.t>=T.pour){G.drink.st='full';beep(1046,.08)}}
+    if(G.phase==='open'){
+      G.t+=dt;
+      if(G.t<OPEN_SEC){G.nextArr-=dt;if(G.nextArr<=0){spawn();G.nextArr=arrivalGap()}}
+      for(const c of G.cust){if(c.st==='line'||c.st==='wait'){c.w+=dt;if(c.w>=c.lim)leave(c)}}
+      G.cust=G.cust.filter(c=>c.st!=='gone');
+      if(G.t>=OPEN_SEC){G.t=OPEN_SEC;if(!G.cust.length){G.phase='close';beep(523,.2);toast('22:00 閉店しました。閉店作業をしてください');save()}}
     }
-  }else{
-    st.combo=0;st.busy=true;
-    $('face').className='face mad';say('ちがうよ〜');beep(160,.25,'sawtooth',.12);
-    const p=$('plate');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
-    draw();setTimeout(()=>{st.busy=false;st.stack=[];$('plateStk').innerHTML='';$('face').className='face'},450);
+    if(G.reg.step==='proc'){G.reg.pt=(G.reg.pt||0)+dt;if(G.reg.pt>1.2)finishPay(0)}
   }
+  if(!pressing)render();
 }
-function end(){
-  clearInterval(timer);if(!st)return;
-  const isNew=st.score>best;if(isNew){best=st.score;try{localStorage.setItem(KEY,best)}catch(e){}}
-  $('rScore').textContent=st.score;$('rMade').textContent=st.made+'個';$('rCombo').textContent=st.maxCombo;$('rBest').textContent=best;$('rNew').hidden=!isNew;
-  st=null;show('result');showBest();
+
+/* ===== 通知 ===== */
+function notes(){
+  const n=[];
+  G.grill.forEach((s,i)=>{
+    if(s.st==='a'&&s.t>=T.grillBurn||s.st==='b'&&s.t>=T.grillBurn)n.push({k:'gb'+i,t:`グリル${i+1}：こげた`,l:'bad',go:'grill'});
+    else if(s.st==='a'&&s.t>=T.grillA)n.push({k:'gf'+i,t:`グリル${i+1}：${s.t>=T.grillNear?'こげそう！':'裏返せます'}`,l:s.t>=T.grillNear?'bad':'warn',go:'grill'});
+    else if(s.st==='b'&&s.t>=T.grillB)n.push({k:'gd'+i,t:`グリル${i+1}：${s.t>=T.grillOver?'焼きすぎ！':'焼き上がり'}`,l:s.t>=T.grillNear?'bad':'warn',go:'grill'});
+  });
+  G.fry.forEach((f,i)=>{
+    if(f.st==='fry'&&f.t>=T.fryBurn)n.push({k:'fb'+i,t:'ポテト：こげた',l:'bad',go:'fryer'});
+    else if(f.st==='fry'&&f.t>=T.fry)n.push({k:'fd'+i,t:'ポテト揚げ上がり',l:f.t>=T.fryBurn-4?'bad':'warn',go:'fryer'});
+    else if(f.st==='up')n.push({k:'fs'+i,t:'ポテトに塩',l:'warn',go:'fryer'});
+  });
+  if(G.drink.st==='full')n.push({k:'dk',t:'ドリンク注ぎ完了',l:'warn',go:'drink'});
+  const line=G.cust.filter(c=>c.st==='line');
+  if(line.length)n.push({k:'rg',t:`レジ待ち ${line.length}人`,l:line.some(c=>mood(c)>=3)?'bad':'info',go:'reg'});
+  const ready=G.cust.filter(c=>c.st==='wait'&&canServe(c));
+  if(ready.length)n.push({k:'sv',t:`提供できる注文 ${ready.length}件`,l:'info',go:'serve'});
+  if(G.wrapQ.length)n.push({k:'wr',t:`包装待ち ${G.wrapQ.length}個`,l:'info',go:'wrap'});
+  const ex=G.warm.length-warmN();if(ex)n.push({k:'wx',t:`保温期限切れポテト ${ex}`,l:'bad',go:'warmer'});
+  for(const k in PREP){const x=prepX(k);if(x)n.push({k:'px'+k,t:`期限切れ${PREP[k].n} ${x}`,l:'bad',go:k==='patty'?'store':'store'})}
+  for(const k in GAUGE)if(G.gauge[k]<GAUGE[k].use)n.push({k:'gg'+k,t:`${GAUGE[k].n}が空`,l:'bad',go:k==='ketchup'?'asm':k==='salt'?'fryer':'drink'});
+    else if(G.gauge[k]<20)n.push({k:'gl'+k,t:`${GAUGE[k].n}残り少ない`,l:'warn',go:k==='ketchup'?'asm':k==='salt'?'fryer':'drink'});
+  const fresh=n.filter(x=>x.l==='bad'&&!seenNotes.has(x.k));if(fresh.length)beep(300,.15,'square',.08);
+  seenNotes=new Set(n.map(x=>x.k));
+  return n;
 }
-$('pad').addEventListener('click',e=>{const b=e.target.closest('.ing');if(b)tap(b.dataset.k)});
-$('startBtn').onclick=start;$('againBtn').onclick=start;
-$('homeBtn').onclick=()=>show('title');
-$('quitBtn').onclick=()=>{if(st){st.left=0;end()}};
-$('trashBtn').onclick=()=>{if(!st||st.busy)return;st.stack=[];$('plateStk').innerHTML='';beep(220,.08)};
-$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'音：オン':'音：オフ'};
-addEventListener('keydown',e=>{const n=+e.key;if(st&&n>=0&&n<=9)tap(PAD[(n+9)%10])});
+function canServe(c){const pool=G.shelf.map(i=>({...i}));for(const it of c.items){const j=pool.findIndex(p=>p.k===it.k&&(it.k!=='cola'||p.ice===it.ice));if(j<0)return false;pool.splice(j,1)}return true}
+
+/* ===== 描画部品 ===== */
+const stk=(arr,bad)=>arr.map(k=>`<div class="L ${k}${bad&&bad.includes(k)?' bad':''}"></div>`).join('');
+const orderedLayers=items=>{const a=[];LAYER.forEach(k=>{for(let i=0;i<(items[k]||0);i++)a.push(k)});return a};
+const btn=(a,v,label,cls='btn',dis=false)=>`<button class="${cls}" data-a="${a}" data-v="${v??''}"${dis?' disabled':''}>${label}</button>`;
+const gauge=(p,lv)=>`<div class="gauge ${lv||''}"><i style="width:${clamp(p,0,100)}%"></i></div>`;
+function person(c){
+  const t=TYPES[c.ty],m=mood(c),r=c.w/c.lim;
+  return `<div class="ppl" style="--hair:${t.hair};--shirt:${t.shirt}">${c.no?`<span class="no">${c.no}</span>`:''}<div class="face m${m}"><i></i><i></i><u></u></div><div class="body"></div><div class="pg ${r>.75?'bad':r>.5?'warn':''}"><i style="width:${(1-r)*100}%"></i></div></div>`;
+}
+function patty(s){
+  if(s.st==='empty')return '<div class="pt empty"></div>';
+  if(s.st==='a'){if(s.t>=T.grillBurn)return '<div class="pt burnt"></div>';return s.t>=T.grillA?'<div class="pt flip"></div>':`<div class="pt a" style="--p:${s.t/T.grillA*100}%"></div>`}
+  if(s.t>=T.grillBurn)return '<div class="pt burnt"></div>';
+  if(s.t>=T.grillOver)return '<div class="pt over"></div>';
+  return s.t>=T.grillB?'<div class="pt done"></div>':`<div class="pt b" style="--p:${s.t/T.grillB*100}%"></div>`;
+}
+
+/* ===== 画面 ===== */
+const S={};
+S.title=()=>{
+  const sv=load();
+  return `<div class="title"><h1 class="pop">ハンバーガー<br>ショップ</h1>
+  <div class="hero"><div class="stk">${stk(['bunB','patty','cheese','ketchup','tomato','lettuce','bunT'])}</div></div>
+  <p class="mute">店員兼経営者になって、お店を育てよう</p>
+  <div class="menu">${btn('newgame','', 'はじめから','btn red wide pop')}${btn('cont','',sv?`続きから（${sv.day}日目）`:'続きから','btn wide pop',!sv)}${btn('sound','',`効果音：${sound?'オン':'オフ'}`,'btn sub')}</div>
+  <p class="mute">イラストは仮です。仕様書 第1〜3段階＋発注・在庫・セーブ</p></div>`;
+};
+function tile(go,name,art,badge,cls=''){return `<button class="eq ${cls}" data-a="go" data-v="${go}">${badge||''}<div class="art">${art}</div><span class="nm">${name}</span></button>`}
+const bd=(n,c='')=>n?`<span class="bd ${c}">${n}</span>`:'';
+S.kitchen=()=>{
+  const line=G.cust.filter(c=>c.st==='line'),wait=G.cust.filter(c=>c.st==='wait');
+  const nn=notes(),has=g=>nn.some(x=>x.go===g&&x.l==='bad');
+  const fryArt=`<div class="fy">${G.fry.map(f=>f.st==='empty'?'<div class="oil"></div>':`<div class="fr ${f.st==='fry'&&f.t>=T.fryBurn?'burnt':f.st==='fry'&&f.t<T.fry?'raw':''}"></div>`).join('')}</div>`;
+  const prepTotal=Object.keys(PREP).reduce((a,k)=>a+prepN(k),0);
+  const top=G.phase==='prep'?`<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b>開店準備中</b><div class="mute">時間制限なし。仕込みが終わったら営業開始。</div></div>${btn('openShop','','営業開始','btn red')}</div>`
+   :G.phase==='close'?`<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b>閉店作業中</b><div class="mute">廃棄・清掃・発注をして結果を確認</div></div>${btn('toResult','','営業結果へ','btn red')}</div>`:'';
+  return `${top}<div class="kit">
+  <button class="cust" data-a="go" data-v="${line.length?'reg':'serve'}">
+    <span class="lab l">レジ待ち</span><span class="lab r">受け取り待ち</span>
+    ${!line.length&&!wait.length?`<span class="empty">${G.phase==='open'?'お客さんを待っています':G.phase==='prep'?'開店前':'閉店'}</span>`:''}
+    <div class="lane">${line.map(person).join('')}</div><div class="lane wt">${wait.map(person).join('')}</div>
+  </button>
+  <div class="ctr">
+    ${tile('reg','レジ','<div class="d-reg"></div>',bd(line.length),has('reg')?'alert':'')}
+    ${tile('reg','決済端末','<div class="d-term"></div>')}
+    ${tile('serve','商品提供',`<span class="tag">${G.shelf.length}品</span>`,bd(G.cust.filter(c=>c.st==='wait'&&canServe(c)).length,'ok'))}
+  </div>
+  ${tile('grill','グリル',`<div class="gr">${G.grill.map(patty).join('')}</div>`,'',has('grill')?'alert':'')}
+  ${tile('asm','組み立て台',`<div class="stk" style="font-size:4px">${stk(orderedLayers(G.asm.items))}</div>${G.asm.target?`<span class="tag">${MENU[G.asm.target].n}</span>`:''}`,'',G.asm.wrong?'alert':'')}
+  ${tile('drink','ドリンク','<div class="d-drink"></div>',G.drink.st==='full'?bd('済','warn'):G.drink.st==='pour'?bd('注','ok'):'',has('drink')?'alert':'')}
+  ${tile('fryer','フライヤー',fryArt,'',has('fryer')?'alert':'')}
+  ${tile('store','食材保管庫',`<span class="tag">パティ${prepN('patty')}</span><span class="tag">レタス${prepN('lettuce')}</span><span class="tag">トマト${prepN('tomato')}</span>`,'',has('store')?'alert':'')}
+  ${tile('fridge','冷蔵庫','<div class="d-box"></div>',bd(Object.keys(STOCK).filter(i=>STOCK[i].loc==='fridge'&&expired(i)).length,'warn'))}
+  ${tile('warmer','ポテト保温器',`<div class="fr" style="font-size:7px"></div><b>${warmN()}</b>`,'',has('warmer')?'alert':'')}
+  ${tile('cut','カット台','<div class="d-board"></div>',G.cut.k?bd('…','warn'):'')}
+  ${tile('freezer','冷凍庫','<div class="d-frz"></div>')}
+  ${tile('wrap','包装台','<div class="d-wrap"></div>',bd(G.wrapQ.length,'warn'))}
+  ${tile('pc','管理用パソコン','<div class="d-pc"></div>')}
+  ${tile('shelfS','常温棚','<div class="d-shelf"></div>')}
+  ${tile('trash','ゴミ箱','<div class="d-trash"></div>')}
+  </div>${G.phase==='close'?`<div class="card" style="margin-top:10px"><div class="row"><div style="flex:1"><b>清掃</b><div class="mute">${G.clean?'きれいになりました':'閉店後にキッチンを清掃します'}</div></div>${btn('clean','',G.clean?'清掃済み':'清掃する','btn sub',G.clean)}</div></div>`:''}`;
+};
+S.grill=()=>{
+  const free=G.grill.some(s=>s.st==='empty');
+  return `<h2>グリル</h2><div class="station"><div class="slots">${G.grill.map((s,i)=>{
+    let st='空き',cls='',g='';
+    if(s.st==='a'){const p=s.t/T.grillA;st=s.t>=T.grillBurn?'こげた':s.t>=T.grillA?(s.t>=T.grillNear?'こげそう！タップで裏返す':'裏返し可能'):'片面加熱中';cls=s.t>=T.grillBurn?'burn':s.t>=T.grillA?'hot':'';g=s.t<T.grillA?gauge(p*100):''}
+    if(s.st==='b'){st=s.t>=T.grillBurn?'こげた':s.t>=T.grillOver?'焼きすぎ':s.t>=T.grillB?'焼き上がり（タップで保管）':'反対面加熱中';cls=s.t>=T.grillBurn?'burn':s.t>=T.grillB?'hot':'';g=s.t<T.grillB?gauge(s.t/T.grillB*100):''}
+    return `<button class="slot ${cls}" data-a="grillTap" data-v="${i}">${patty(s)}<span class="stat">${st}</span>${g}</button>`}).join('')}</div></div>
+  <div class="card" style="margin-top:10px"><div class="row">${btn('grillPut','','<span class="pt raw" style="font-size:7px;display:inline-block;vertical-align:middle"></span> 生パティを置く','btn',!free)}<span class="mute">冷凍パティ在庫 ${stock('pattyF')}</span></div>
+  <p class="mute">焼けたパティ ${prepN('patty')} / ${PREP.patty.cap}（保管庫）</p>
+  ${G.grill.some(s=>(s.st==='a'||s.st==='b')&&s.t>=T.grillBurn)?btn('grillTrash','','こげたパティを廃棄','btn bad'):''}</div>`;
+};
+S.fryer=()=>{
+  const f=G.fry[0];let st='空き',art='<div class="fr" style="opacity:.2"></div>',cls='';
+  if(f.st==='fry'){art=`<div class="fr ${f.t>=T.fryBurn?'burnt':f.t<T.fry?'raw':''}"></div>`;st=f.t>=T.fryBurn?'こげた':f.t>=T.fry?'揚げ上がり（タップで引き上げ）':'揚げ中';cls=f.t>=T.fryBurn?'burn':f.t>=T.fry?'hot':''}
+  if(f.st==='up'){art='<div class="fr"></div>';st='引き上げ済み。塩をふって保温器へ';cls='hot'}
+  return `<h2>フライヤー</h2><div class="station steel"><div class="slots" style="grid-template-columns:1fr">
+  <button class="slot ${cls}" data-a="fryTap" data-v="0">${art}<span class="stat">${st}</span>${f.st==='fry'&&f.t<T.fry?gauge(f.t/T.fry*100):''}</button></div></div>
+  <div class="card" style="margin-top:10px"><div class="grid2">
+   ${btn('fryPut','','冷凍ポテトを入れる','btn',f.st!=='empty')}
+   ${btn('salt','',`塩をふる`,'btn',f.st!=='up')}
+  </div><p class="mute">冷凍ポテト在庫 ${stock('potatoF')}袋 ・ 保温器 ${warmN()} / ${WARM.cap}（1回で${WARM.batch}人前）</p>
+  <div class="row"><span style="flex:1">塩 ${Math.round(G.gauge.salt)}%</span>${btn('refill','salt','塩を補充','btn sub',G.gauge.salt>=GAUGE.salt.use&&G.gauge.salt>20)}</div>${gauge(G.gauge.salt,G.gauge.salt<20?'bad':'')}
+  ${f.st==='fry'&&f.t>=T.fryBurn?`<div style="margin-top:8px">${btn('fryTrash','','こげたポテトを廃棄','btn bad')}</div>`:''}</div>`;
+};
+S.warmer=()=>{
+  const ok=warmN(),x=G.warm.length-ok;
+  return `<h2>ポテト保温器</h2><div class="station steel" style="text-align:center"><div class="row" style="justify-content:center;font-size:9px">${G.warm.map(e=>`<div class="fr ${e<=G.t?'burnt':''}" style="opacity:${e<=G.t?1:.5+.5*clamp((e-G.t)/WARM.life,0,1)}"></div>`).join('')||'<span class="mute" style="font-size:14px">空です</span>'}</div>
+  <p class="stat">使えるポテト ${ok} / ${WARM.cap}</p></div>
+  <div class="card" style="margin-top:10px"><h3>盛り付け</h3><div class="grid2">
+   ${btn('packBox','',G.pack?'容器セット済み':'ポテト容器（M）','btn'+(G.pack?' sub':''),G.pack)}
+   ${btn('packFry','','ポテトを入れる','btn',!G.pack||!ok)}
+  </div><p class="mute">容器在庫 ${stock('frybox')} ・ 完成品は商品提供スペースへ</p>
+  ${x?btn('warmTrash','',`期限切れ ${x}人前を廃棄`,'btn bad'):''}</div>`;
+};
+S.cut=()=>{
+  const c=G.cut,need=EQUIP.knifeTaps;
+  return `<h2>カット台</h2><div class="board">${c.k?`<div class="veg ${c.k}${c.taps>=need?' cut':''}"></div><div class="taps">${Array.from({length:need},(_,i)=>`<i class="${i<c.taps?'on':''}"></i>`).join('')}</div>`:'<span>切る野菜を選んでください</span>'}</div>
+  <div class="card" style="margin-top:10px">
+  ${c.k?(c.taps>=need?btn('cutStore','',`${PREP[c.k].n}を保管する（${PREP[c.k].yield}個）`,'btn red wide'):btn('cutTap','','包丁でカット（タップ）','btn wide')):''}
+  <div class="grid2" style="margin-top:8px">${['lettuce','tomato'].map(k=>`<button class="pick${c.k===k?' on':''}" data-a="cutPick" data-v="${k}"${c.k?' disabled':''}><div class="veg ${k}" style="width:34px;height:34px"></div>${STOCK[PREP[k].from].n}<small>在庫 ${stock(PREP[k].from)} ・ 保管 ${prepN(k)}/${PREP[k].cap}</small></button>`).join('')}</div>
+  <p class="mute">包丁 Lv.1（${need}タップ）</p></div>`;
+};
+function avail(k){return k==='patty'||k==='lettuce'||k==='tomato'?prepN(k):k==='ketchup'?Math.floor(G.gauge.ketchup/GAUGE.ketchup.use):stock(k)}
+S.asm=()=>{
+  const a=G.asm,rec=a.target?MENU[a.target].rec:null;
+  const want=G.cust.filter(c=>c.st==='wait'||c.st==='line').flatMap(c=>c.items).filter(i=>MENU[i.k].kind==='burger');
+  const have={};G.shelf.concat(G.wrapQ).forEach(i=>have[i.k]=(have[i.k]||0)+1);
+  const needCount=k=>Math.max(0,want.filter(i=>i.k===k).length-(have[k]||0));
+  const bad=rec?Object.keys(a.items).filter(k=>a.items[k]>(rec[k]||0)):[];
+  return `<h2>組み立て台</h2>
+  <div class="card"><div class="mute" style="margin-bottom:6px">作るバーガー</div><div class="grid2">${Object.keys(MENU).filter(k=>MENU[k].kind==='burger').map(k=>`<button class="pick${a.target===k?' on':''}" data-a="asmTarget" data-v="${k}">${MENU[k].n}<small>注文で必要 ${needCount(k)}個</small></button>`).join('')}</div>
+  ${rec?`<div class="need" style="margin-top:8px">${LAYER.filter(k=>rec[k]).map(k=>`<span class="${(a.items[k]||0)>=rec[k]?'got':''}">${AING[k]}${rec[k]>1?'×'+rec[k]:''}</span>`).join('')}</div>`:''}</div>
+  <div class="plate">${a.wrong?'<div class="err">食材をまちがえました。廃棄して作り直してください</div>':''}<div class="stk">${stk(orderedLayers(a.items),bad)}</div></div>
+  <div class="grid4">${LAYER.map(k=>{const n=avail(k);return `<button class="pick${n?'':' zero'}" data-a="asmAdd" data-v="${k}"${a.wrong?' disabled':''}><div class="stk" style="font-size:3.6px;min-height:10px;justify-content:center">${stk([k])}</div>${AING[k]}<small>残り${n}</small></button>`}).join('')}
+  <button class="pick" data-a="go" data-v="cut"><b>カット台へ</b><small>野菜を切る</small></button></div>
+  <div class="row" style="margin-top:10px"><span style="flex:1">ケチャップ ${Math.round(G.gauge.ketchup)}%</span>${btn('refill','ketchup','補充','btn sub',G.gauge.ketchup>20)}${btn('asmTrash','','廃棄','btn bad',!Object.keys(a.items).length)}</div>${gauge(G.gauge.ketchup,G.gauge.ketchup<20?'bad':'')}`;
+};
+S.wrap=()=>`<h2>包装台</h2><div class="card"><div class="mute">1. 包装するバーガーを選ぶ → 2. 包装紙をタップ</div>
+  <div class="grid3" style="margin-top:8px">${G.wrapQ.map((b,i)=>`<button class="pick${G.wrapSel===i?' on':''}" data-a="wrapSel" data-v="${i}"><div class="stk" style="font-size:4px">${stk(orderedLayers(MENU[b.k].rec))}</div>${MENU[b.k].n}</button>`).join('')||'<p class="mute">包装待ちのバーガーはありません</p>'}</div>
+  <div style="margin-top:10px">${btn('wrapDo','','<span class="d-wrap" style="display:inline-block;width:24px;height:16px;vertical-align:middle"></span> 包装紙で包む','btn wide',G.wrapSel==null)}</div>
+  <p class="mute">包装紙 在庫 ${stock('wrap')}</p></div>`;
+S.drink=()=>{
+  const d=G.drink,fill=d.st==='pour'?d.t/T.pour*90:d.st==='full'||d.st==='table'?90:0;
+  const cupHtml=d.st==='none'?'<span class="mute" style="color:#fff">カップをセットしてください</span>':`<div style="position:relative">${d.straw?'<span class="straw"></span>':''}${d.lid?'<div class="cuplid"></div>':''}<button class="cup${d.ice?' ice':''}" data-a="cupTap" style="display:block"><i style="height:${fill}%"></i></button></div>`;
+  return `<h2>ドリンクマシン</h2><div class="station"><div class="cupbox">${cupHtml}</div><p class="stat" style="text-align:center">${{none:'',cup:'注ぎ口にセット中',pour:'注いでいます…',full:'注ぎ完了。カップをタップして作業台へ',table:'作業台：蓋とストローをつける'}[d.st]}</p></div>
+  <div class="card" style="margin-top:10px"><div class="grid3">
+   ${btn('cupPut','','カップ M','btn',d.st!=='none')}
+   ${btn('ice','',d.ice?'氷 入り':'氷','btn'+(d.ice?' sub':''),d.st!=='cup'||d.ice)}
+   ${btn('pour','','コーラ','btn red',d.st!=='cup')}
+   ${btn('lid','','蓋','btn',d.st!=='table'||d.lid)}
+   ${btn('straw','','ストロー','btn',d.st!=='table'||!d.lid||d.straw)}
+   ${btn('drinkTrash','','廃棄','btn bad',d.st==='none')}
+  </div><p class="mute">カップ ${stock('cup')} ・ 蓋 ${stock('lid')} ・ ストロー ${stock('straw')}</p>
+  <div class="row"><span style="flex:1">コーラ原液 ${Math.round(G.gauge.cola)}%</span>${btn('refill','cola','補充','btn sub',G.gauge.cola>20)}</div>${gauge(G.gauge.cola,G.gauge.cola<20?'bad':'')}</div>`;
+};
+S.reg=()=>{
+  const c=G.cust.find(x=>x.st==='line'),r=G.reg;
+  if(!c)return `<h2>レジ</h2><div class="card"><p>レジに並んでいるお客さんはいません。</p></div>`;
+  const t=TYPES[c.ty],tot=total(r.entry);
+  let pay='';
+  if(r.step==='input'){
+    pay=`<div class="card"><h3>商品ボタン</h3><div class="grid3">${['hb','cb','fries'].map(k=>btn('regAdd',k,`${MENU[k].n}<br><small>${yen(MENU[k].price)}</small>`,'pick')).join('')}${btn('regAdd','cola',`コーラ<br><small>${yen(200)}</small>`,'pick')}${btn('regAdd','cola-',`コーラ 氷なし<br><small>${yen(200)}</small>`,'pick')}${btn('regDel','','取消','pick')}</div>
+    <div class="row" style="margin-top:8px">${btn('regDine','1','店内','btn'+(r.dine?'':' sub'))}${btn('regDine','0','持ち帰り','btn'+(r.dine?' sub':''))}</div>
+    <table style="margin-top:8px">${r.entry.map(i=>`<tr><td>${itemName(i)}</td><td class="n">${yen(MENU[i.k].price)}</td></tr>`).join('')}<tr><th>合計（${r.dine?'店内':'持ち帰り'}）</th><th class="n">${yen(tot)}</th></tr></table>
+    <div style="margin-top:8px">${btn('regOK','','注文確定','btn red wide',!r.entry.length)}</div></div>`;
+  }else if(r.step==='recv'){
+    pay=`<div class="card"><p>お客さん：「<b>${yen(c.hand)}</b>でお願いします」</p><p>合計 <b>${yen(tot)}</b>。お預かり金額を入力</p><div class="disp">${yen(+r.key||0)}</div>${keys('recvOK','お預かり確定')}</div>`;
+  }else if(r.step==='change'){
+    const due=c.hand-tot;
+    pay=`<div class="card"><p>お預かり ${yen(c.hand)} − 合計 ${yen(tot)} ＝ お釣り <b class="pop" style="font-size:22px">${yen(due)}</b></p><div class="disp">渡す ${yen(r.given)}</div>
+    <div class="money" style="margin-top:8px">${[5000,1000,500,100,50,10].map(v=>btn('coin',v,yen(v),'bill'+(v>=1000?' k':' c'))).join('')}</div>
+    <div class="row" style="margin-top:8px">${btn('coinReset','','やり直す','btn sub')}<span style="flex:1"></span>${btn('changeOK','','お釣りを渡す','btn red')}</div></div>`;
+  }else if(r.step==='card'){
+    pay=`<div class="card"><p>決済端末：金額を入力して決済方法を選択</p><div class="disp">${yen(+r.key||0)}</div>${keys('',null)}
+    <div class="grid2" style="margin-top:8px">${['card','touch','qr','emoney'].map(m=>btn('cardGo',m,PAY[m],'btn sub')).join('')}</div></div>`;
+  }else if(r.step==='proc'){
+    pay=`<div class="card" style="text-align:center"><p class="stat">決済中…</p>${gauge((r.pt||0)/1.2*100)}</div>`;
+  }
+  return `<h2>レジ</h2><div class="card row" style="align-items:flex-start;flex-wrap:nowrap">${person(c)}<div style="flex:1"><div class="mute">${esc(t.n)} ・ ${MOOD[mood(c)]}</div><div class="bubble">${r.step==='input'?orderText(c):`お支払いは${PAY[c.pay]}で。`}</div></div></div><div style="height:8px"></div>${pay}`;
+};
+function keys(okA,okL){return `<div class="keys" style="margin-top:8px">${[7,8,9,4,5,6,1,2,3].map(n=>btn('key',n,n)).join('')}${btn('key','00','00')}${btn('key',0,0)}${btn('keyC','','C')}</div>${okA?`<div style="margin-top:8px">${btn(okA,'',okL,'btn red wide')}</div>`:''}`}
+S.serve=()=>{
+  const wait=G.cust.filter(c=>c.st==='wait'),s=G.srv,c=wait.find(x=>x.id===s.sel);
+  return `<h2>商品提供</h2><div class="ord">${wait.map(o=>`<button class="oc${s.sel===o.id?' on':''}" data-a="srvSel" data-v="${o.id}"><div class="row"><b class="pop">${o.no}番</b><span class="tag">${o.dine?'店内':'持ち帰り'}</span>${canServe(o)?'<span class="tag ok">そろっています</span>':''}<span style="flex:1"></span><span class="mute">${MOOD[mood(o)]}</span></div><div style="font-size:13px">${o.items.map(itemName).join('・')}</div>${gauge((1-o.w/o.lim)*100,o.w/o.lim>.75?'bad':o.w/o.lim>.5?'warn':'')}</button>`).join('')||'<div class="card mute">受け取り待ちの注文はありません</div>'}</div>
+  ${c?`<div class="card" style="margin-top:10px"><div class="row">${btn('srvCont','tray','トレー','btn'+(s.cont==='tray'?'':' sub'),!!s.cont)}${btn('srvCont','bag','紙袋','btn'+(s.cont==='bag'?'':' sub'),!!s.cont)}<span class="mute">紙袋 在庫 ${stock('bag')}</span></div>
+   <div class="tray${s.cont==='bag'?' bag':''}" style="margin-top:8px">${s.cont?s.items.map((it,i)=>btn('srvBack',i,itemName(it),'it')).join('')||'<span class="mute">下の完成品をタップして入れる</span>':'<span class="mute">トレーか紙袋を選んでください</span>'}</div>
+   <div style="margin-top:8px">${btn('srvGo','',`${c.no}番に提供する`,'btn red wide',!s.cont||!s.items.length)}</div></div>`:''}
+  <div class="card" style="margin-top:10px"><h3 style="margin-top:0">完成品（${G.shelf.length}）</h3><div class="grid3">${G.shelf.map((it,i)=>btn('srvAdd',i,itemName(it),'pick',!c||!s.cont)).join('')||'<span class="mute">まだありません</span>'}</div>
+  ${G.shelf.length&&!wait.length&&G.phase!=='open'?btn('shelfTrash','','残った完成品を廃棄','btn bad'):''}</div>`;
+};
+function storeList(loc){
+  const ids=Object.keys(STOCK).filter(i=>STOCK[i].loc===loc);
+  return `<h2>${LOC[loc]}</h2><div class="card"><table><tr><th>品名</th><th class="n">在庫</th><th>期限</th></tr>${ids.map(id=>{const s=STOCK[id],lots=G.inv[id]||[];
+   const exp=lots.filter(l=>okLot(id,l)&&s.life).map(l=>l.exp-G.day);const mn=exp.length?Math.min(...exp):null;const x=expired(id);
+   return `<tr><td>${s.n}${x?` <span class="tag bad">期限切れ${x}</span>`:''}</td><td class="n">${stock(id)} / ${s.cap}</td><td>${!s.life?'—':mn==null?'—':mn===0?'<span class="tag warn">今日まで</span>':`あと${mn}日`}${x?' '+btn('expTrash',id,'廃棄','btn bad'):''}</td></tr>`}).join('')}</table></div>
+   ${loc==='fridge'||loc==='shelf'?`<div class="card"><h3 style="margin-top:0">使用中の調味料・原液</h3>${Object.keys(GAUGE).filter(k=>STOCK[GAUGE[k].spare].loc===loc).map(k=>`<div class="row"><span style="flex:1">${GAUGE[k].n} ${Math.round(G.gauge[k])}%（予備 ${stock(GAUGE[k].spare)}）</span>${btn('refill',k,'補充','btn sub',G.gauge[k]>20)}</div>${gauge(G.gauge[k],G.gauge[k]<20?'bad':'')}`).join('')}</div>`:''}`;
+}
+S.fridge=()=>storeList('fridge');S.freezer=()=>storeList('freezer');S.shelfS=()=>storeList('shelf');
+S.store=()=>`<h2>食材保管庫</h2><div class="card"><table><tr><th>仕込み済み</th><th class="n">使える</th><th class="n">期限切れ</th><th></th></tr>${Object.keys(PREP).map(k=>{const p=PREP[k],ok=G.prep[k].filter(e=>e>G.t),m=ok.length?Math.min(...ok)-G.t:null;
+ return `<tr><td>${p.n}<div class="mute">${m==null?'':`次の期限まで ${Math.ceil(m)}秒`}</div></td><td class="n">${ok.length}/${p.cap}</td><td class="n">${prepX(k)}</td><td>${prepX(k)?btn('prepTrash',k,'廃棄','btn bad'):''}</td></tr>`}).join('')}</table>
+ <p class="mute">使える時間は営業中だけ進みます。閉店後に残ったものは翌日に廃棄されます。</p></div>`;
+S.trash=()=>`<h2>ゴミ箱</h2><div class="card"><p>今日の廃棄 ${G.today.wasteN}点・損失 ${yen(G.today.waste)}</p><table>${G.wasteLog.slice(0,30).map(w=>`<tr><td>${w.day}日目</td><td>${esc(w.name)}</td><td class="n">${w.qty}</td><td class="n">${yen(w.loss)}</td></tr>`).join('')||'<tr><td class="mute">記録はありません</td></tr>'}</table></div>`;
+let pcTab='info';
+S.pc=()=>{
+  const tabs={info:'店舗情報',order:'発注',stock:'在庫',sales:'売上・記録',waste:'廃棄記録',dev:'設備・開発'};
+  let body='';
+  if(pcTab==='info')body=`<div class="card"><table class="res"><tr><td>営業日数</td><td class="n">${G.day}日目</td></tr><tr><td>所持金</td><td class="n">${yen(G.money)}</td></tr><tr><td>設備</td><td class="n">グリル${EQUIP.grill}・フライヤー${EQUIP.fryer}・レジ1・ドリンク1</td></tr><tr><td>メニュー</td><td class="n">${Object.values(MENU).map(m=>m.n).join('・')}</td></tr></table></div>`;
+  if(pcTab==='order'){
+    const pendCost=BUY.reduce((a,b)=>a+(G.pend[b.id]||0)*(b.price??STOCK[b.id].price),0);
+    body=`<div class="card"><p class="mute">翌日の開店前に納品され、自動で保管場所に入ります。代金は発注時に支払います。</p><table><tr><th>品名</th><th class="n">在庫</th><th>発注</th></tr>${BUY.map(b=>{
+      const id=b.ids?b.ids[0]:b.id,s=STOCK[id],q=G.pend[b.id]||0,price=b.price??s.price,over=stock(id)+q+b.pack>s.cap;
+      return `<tr><td>${b.n||s.n}<div class="mute">${b.pack}個 ${yen(price*b.pack)}・${s.life?`期限${s.life}日`:'期限なし'}・${LOC[s.loc]}</div></td><td class="n">${stock(id)}<div class="mute">最大${s.cap}</div></td><td><div class="step">${btn('ordQ',b.id+':-','−','',!q)}<b>${q}</b>${btn('ordQ',b.id+':+','＋','',over||G.money<price*b.pack)}</div>${over?'<div class="tag warn">保管容量いっぱい</div>':''}</td></tr>`}).join('')}</table>
+    <p>今回の発注合計 <b>${yen(pendCost)}</b>（支払い済み）</p></div>`;
+  }
+  if(pcTab==='stock')body=`<div class="card"><table><tr><th>品名</th><th class="n">在庫</th><th class="n">期限切れ</th><th>場所</th></tr>${Object.keys(STOCK).map(id=>`<tr><td>${STOCK[id].n}</td><td class="n">${stock(id)}</td><td class="n">${expired(id)||''}</td><td>${LOC[STOCK[id].loc]}</td></tr>`).join('')}</table></div>`;
+  if(pcTab==='sales')body=`<div class="card"><h3 style="margin-top:0">今日（${G.day}日目）</h3><p>売上 ${yen(G.today.sales)}・来店 ${G.today.guests}人・提供 ${G.today.served}件</p></div><div class="card"><h3 style="margin-top:0">過去の営業結果</h3><table><tr><th>日</th><th class="n">売上</th><th class="n">利益</th><th class="n">来店</th><th class="n">評価</th></tr>${G.hist.slice().reverse().map(h=>`<tr><td>${h.day}日目</td><td class="n">${yen(h.sales)}</td><td class="n">${yen(h.profit)}</td><td class="n">${h.guests}</td><td class="n">★${h.rate.toFixed(1)}</td></tr>`).join('')||'<tr><td class="mute" colspan="5">まだありません</td></tr>'}</table></div>`;
+  if(pcTab==='waste')return S.trash().replace('<h2>ゴミ箱</h2>',`<h2>管理用パソコン</h2>${tabRow(tabs)}`);
+  if(pcTab==='dev')body=`<div class="card"><p>設備購入・設備グレードアップ・調理器具グレードアップ・メニュー開発・食材グレードアップ・店舗拡張は、仕様書の第4段階で追加します。</p><p class="mute">いまはデータ（設備数・包丁のタップ数・メニュー）だけ追加しやすい形で用意してあります。</p></div>`;
+  return `<h2>管理用パソコン</h2>${tabRow(tabs)}${body}`;
+};
+const tabRow=tabs=>`<div class="tabs">${Object.entries(tabs).map(([k,v])=>btn('pcTab',k,v,pcTab===k?'on':'')).join('')}</div>`;
+S.result=()=>{
+  const d=G.today,profit=d.sales-d.refund-d.buy,avg=d.times.length?d.times.reduce((a,b)=>a+b,0)/d.times.length:0;
+  const sat=d.sats.length?d.sats.reduce((a,b)=>a+b,0)/d.sats.length:0;
+  const rate=clamp(1+4*sat*(d.guests?d.served/d.guests:0),1,5);
+  const sold=Object.entries(d.sold).map(([k,n])=>`${MENU[k].n} ${n}`).join('・')||'なし';
+  const m=d.miss;
+  return `<div style="text-align:center"><h2 style="justify-content:center">${G.day}日目の営業結果</h2><div class="stars">${'★'.repeat(Math.round(rate))}${'☆'.repeat(5-Math.round(rate))}</div><p class="mute">店舗評価 ${rate.toFixed(1)}</p></div>
+  <div class="card"><div class="row"><div style="flex:1"><div class="mute">当日の利益</div><div class="big pop" style="color:${profit<0?'var(--bad)':'var(--ok)'}">${yen(profit)}</div></div><div style="text-align:right"><div class="mute">所持金</div><b>${yen(G.money)}</b></div></div></div>
+  <div class="card"><table class="res">
+  <tr><td>売上</td><td class="n">${yen(d.sales)}</td></tr><tr><td>返金</td><td class="n">${yen(d.refund)}</td></tr><tr><td>仕入れ（当日の発注）</td><td class="n">${yen(d.buy)}</td></tr>
+  <tr><td>使用した食材の原価</td><td class="n">${yen(d.cost)}</td></tr><tr><td>廃棄による損失</td><td class="n">${yen(d.waste)}（${d.wasteN}点）</td></tr>
+  <tr><td>来店客数</td><td class="n">${d.guests}人</td></tr><tr><td>注文完了 / キャンセル</td><td class="n">${d.served} / ${d.cancel}</td></tr>
+  <tr><td>平均提供時間</td><td class="n">${avg?Math.round(avg)+'秒':'—'}</td></tr><tr><td>顧客満足度</td><td class="n">${d.sats.length?Math.round(sat*100)+'%':'—'}</td></tr>
+  <tr><td>商品別販売数</td><td class="n">${sold}</td></tr>
+  <tr><td>会計ミス / 注文ミス</td><td class="n">${m.change} / ${m.reg}</td></tr><tr><td>調理ミス / 提供ミス</td><td class="n">${m.cook} / ${m.serve}</td></tr></table>
+  <p class="mute">利益＝売上−返金−当日の発注額。原価と廃棄損失は内訳として表示（二重に引いていません）。</p></div>
+  <div style="margin-top:12px" class="row">${btn('go','pc','パソコンで発注','btn sub')}<span style="flex:1"></span>${btn('nextDay','','翌日へ（セーブ）','btn red')}</div>`;
+};
+
+/* ===== 操作 ===== */
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',1600);if(bad)beep(180,.18,'sawtooth',.1)}
+function beep(f,d=.08,type='sine',v=.13){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function go(v){scr=v;if(v!=='pc')pcTab=pcTab;window.scrollTo(0,0)}
+function srvReset(back){if(back)G.shelf.push(...G.srv.items);G.srv={sel:null,cont:null,items:[]}}
+function finishPay(diff){
+  const c=G.cust.find(x=>x.st==='line');if(!c)return;const tot=total(G.reg.entry);
+  G.money+=tot+diff;G.today.sales+=tot;c.paid=tot;c.items.forEach(i=>G.today.sold[i.k]=(G.today.sold[i.k]||0)+1);
+  c.st='wait';c.w=0;c.lim=110*TYPES[c.ty].pat+c.items.length*12;c.no=++G.no;G.reg=blankReg();
+  beep(988,.08);setTimeout(()=>beep(1318,.12),80);toast(`${c.no}番で受け付けました`);
+}
+const A={
+  newgame(){if(load()&&!modal){modal='newgame';return}modal=null;newGame();save();scr='kitchen'},
+  modalNo(){modal=null},
+  cont(){G=load();if(!G)return;if(G.phase==='open'){G.phase='prep';G.t=0}scr='kitchen'},
+  sound(){sound=!sound;try{localStorage.setItem('hbshop-sound',sound?'1':'0')}catch(e){}},
+  go(v){go(v)},
+  pause(){paused=!paused},
+  quit(){if(G.phase!=='open')save();paused=false;scr='title'},
+  openShop(){save();G.phase='open';G.t=0;G.nextArr=3;beep(660);setTimeout(()=>beep(880),100);toast('営業開始！')},
+  toResult(){if(G.cust.length)return toast('まだお客さんが残っています',1);scr='result';G.phase='result'},
+  clean(){G.clean=true;beep(1200,.05);toast('キッチンを清掃しました')},
+  nextDay(){
+    const d=G.today,profit=d.sales-d.refund-d.buy,sat=d.sats.length?d.sats.reduce((a,b)=>a+b,0)/d.sats.length:0;
+    G.hist.push({day:G.day,sales:d.sales,profit,guests:d.guests,served:d.served,rate:clamp(1+4*sat*(d.guests?d.served/d.guests:0),1,5)});
+    G.today=blankToday();
+    for(const k in PREP){waste(PREP[k].n+'（持ち越し不可）',G.prep[k].length,G.prep[k].length*PREP[k].loss);G.prep[k]=[]}
+    waste('ポテト（保温器）',G.warm.length,G.warm.length*WARM.loss);G.warm=[];
+    waste('完成品（売れ残り）',G.shelf.length+G.wrapQ.length,(G.shelf.length+G.wrapQ.length)*100);G.shelf=[];G.wrapQ=[];G.wrapSel=null;
+    const ac=Object.values(G.asm.items).reduce((a,b)=>a+b,0);waste('組み立て途中のバーガー',ac?1:0,G.asm.cost);G.asm={target:null,items:{},wrong:false,cost:0};
+    G.grill.forEach(s=>{if(s.st!=='empty')waste('グリルのパティ',1,60);s.st='empty';s.t=0});
+    G.fry.forEach(f=>{if(f.st!=='empty')waste('フライヤーのポテト',1,300);f.st='empty';f.t=0});
+    if(G.drink.st!=='none')waste('作りかけのドリンク',1,40);G.drink={st:'none',ice:false,t:0,lid:false,straw:false};
+    G.cut={k:null,taps:0};G.pack=false;G.srv={sel:null,cont:null,items:[]};G.reg=blankReg();
+    G.day++;G.phase='prep';G.t=0;G.clean=false;G.cust=[];
+    for(const b of BUY){const q=G.pend[b.id];if(!q)continue;for(const id of(b.ids||[b.id])){(G.inv[id]=G.inv[id]||[]).push({q,exp:STOCK[id].life?G.day+STOCK[id].life-1:9999})}}
+    G.pend={};save();scr='kitchen';toast(`${G.day}日目。発注した品が納品されました`);
+  },
+  // グリル
+  grillPut(){const i=G.grill.findIndex(s=>s.st==='empty');if(i<0)return toast('グリルが空いていません',1);if(!take('pattyF'))return toast('冷凍パティがありません',1);G.grill[i]={st:'a',t:0};beep(220,.15,'triangle')},
+  grillTap(v){const s=G.grill[v];
+    if(s.st==='empty')return A.grillPut();
+    if(s.t>=T.grillBurn)return grillBurnt(s);
+    if(s.st==='a'){if(s.t<T.grillA)return toast('まだ裏返せません');s.st='b';s.t=0;beep(520,.06);return}
+    if(s.st==='b'){if(s.t<T.grillB)return toast('まだ焼けていません');if(G.prep.patty.length>=PREP.patty.cap)return toast('保管庫がいっぱいです',1);
+      G.prep.patty.push(G.t+PREP.patty.life);G.prep.patty.sort((a,b)=>a-b);if(s.t>=T.grillOver)toast('焼きすぎだけど使えます');s.st='empty';s.t=0;beep(740,.08)}},
+  grillTrash(){G.grill.forEach(s=>{if((s.st==='a'||s.st==='b')&&s.t>=T.grillBurn)grillBurnt(s)})},
+  // フライヤー
+  fryPut(){const f=G.fry[0];if(f.st!=='empty')return;if(!take('potatoF'))return toast('冷凍ポテトがありません',1);f.st='fry';f.t=0;beep(200,.2,'triangle')},
+  fryTap(){const f=G.fry[0];if(f.st==='empty')return A.fryPut();if(f.st==='up')return A.salt();if(f.t>=T.fryBurn)return A.fryTrash();if(f.t<T.fry)return toast('まだ揚がっていません');f.st='up';beep(600,.08)},
+  fryTrash(){const f=G.fry[0];waste('こげたポテト',1,300);G.today.miss.cook++;f.st='empty';f.t=0;beep(160,.2)},
+  salt(){const f=G.fry[0];if(f.st!=='up')return;if(G.warm.length+WARM.batch>WARM.cap)return toast('保温器がいっぱいです。販売か廃棄で空けてください',1);if(!useGauge('salt'))return toast('塩がありません。補充してください',1);
+    for(let i=0;i<WARM.batch;i++)G.warm.push(G.t+WARM.life);G.warm.sort((a,b)=>a-b);f.st='empty';f.t=0;beep(900,.06);toast(`保温器に${WARM.batch}人前入れました`)},
+  packBox(){if(G.pack)return;if(stock('frybox')<1)return toast('ポテト容器がありません',1);G.pack=true;beep(500,.05)},
+  packFry(){if(!G.pack)return;const i=G.warm.findIndex(e=>e>G.t);if(i<0)return toast('使えるポテトがありません',1);take('frybox');G.warm.splice(i,1);G.pack=false;G.shelf.push({k:'fries'});beep(800,.07);toast('ポテト完成')},
+  warmTrash(){const x=G.warm.filter(e=>e<=G.t).length;waste('保温期限切れポテト',x,x*WARM.loss);G.warm=G.warm.filter(e=>e>G.t);beep(160,.2)},
+  // カット
+  cutPick(k){if(G.cut.k)return;if(!take(PREP[k].from))return toast(`${STOCK[PREP[k].from].n}がありません`,1);G.cut={k,taps:0};beep(400,.05)},
+  cutTap(){if(!G.cut.k||G.cut.taps>=EQUIP.knifeTaps)return;G.cut.taps++;beep(300+G.cut.taps*80,.04,'square',.06)},
+  cutStore(){const k=G.cut.k,p=PREP[k];if(G.prep[k].length+p.yield>p.cap)return toast('保管庫に入りきりません。使うか廃棄して空けてください',1);for(let i=0;i<p.yield;i++)G.prep[k].push(G.t+p.life);G.prep[k].sort((a,b)=>a-b);G.cut={k:null,taps:0};beep(760,.08);toast(`${p.n}を${p.yield}個保管しました`)},
+  prepTrash(k){const x=prepX(k);waste('期限切れ'+PREP[k].n,x,x*PREP[k].loss);G.prep[k]=G.prep[k].filter(e=>e>G.t)},
+  // 組み立て
+  asmTarget(k){if(Object.keys(G.asm.items).length&&G.asm.target!==k)return toast('作りかけがあります。完成させるか廃棄してください',1);G.asm.target=k},
+  asmAdd(k){const a=G.asm;if(!a.target)return toast('先に作るバーガーを選んでください',1);if(a.wrong)return;
+    const ok=k==='patty'||k==='lettuce'||k==='tomato'?takePrep(k):k==='ketchup'?useGauge('ketchup'):take(k);
+    if(!ok)return toast(`${AING[k]}がありません`,1);
+    a.cost+=k==='patty'?60:k==='lettuce'?20:k==='tomato'?10:k==='ketchup'?16:STOCK[k].price;
+    a.items[k]=(a.items[k]||0)+1;const rec=MENU[a.target].rec;
+    if(a.items[k]>(rec[k]||0)){a.wrong=true;G.today.miss.cook++;toast('食材をまちがえました',1);return}
+    beep(440+Object.values(a.items).reduce((x,y)=>x+y,0)*50,.06,'triangle');
+    if(Object.keys(rec).every(r=>a.items[r]===rec[r])){G.wrapQ.push({k:a.target});a.items={};a.cost=0;beep(880,.1,'square',.07);toast(`${MENU[a.target].n}完成！包装台へ`)}},
+  asmTrash(){const a=G.asm;waste(a.target?MENU[a.target].n+'（作り直し）':'バーガー',1,a.cost);a.items={};a.wrong=false;a.cost=0;beep(160,.2)},
+  refill(k){refill(k)},
+  // 包装
+  wrapSel(i){G.wrapSel=+i},
+  wrapDo(){if(G.wrapSel==null)return;if(!take('wrap'))return toast('包装紙がありません',1);const b=G.wrapQ.splice(G.wrapSel,1)[0];G.shelf.push({k:b.k});G.wrapSel=G.wrapQ.length?0:null;beep(700,.07);toast(`${MENU[b.k].n}を包装しました`)},
+  // ドリンク
+  cupPut(){if(G.drink.st!=='none')return;if(!take('cup'))return toast('カップがありません',1);G.drink={st:'cup',ice:false,t:0,lid:false,straw:false};beep(500,.05)},
+  ice(){if(G.drink.st==='cup'){G.drink.ice=true;beep(1500,.04)}},
+  pour(){if(G.drink.st!=='cup')return;if(!useGauge('cola'))return toast('コーラ原液が空です。補充してください',1);G.drink.st='pour';G.drink.t=0;beep(250,.3,'triangle',.06)},
+  cupTap(){const d=G.drink;if(d.st==='full'){d.st='table';beep(600,.05)}else if(d.st==='pour')toast('注いでいます…')},
+  lid(){const d=G.drink;if(d.st!=='table'||d.lid)return;if(!take('lid'))return toast('蓋がありません',1);d.lid=true;beep(650,.05)},
+  straw(){const d=G.drink;if(d.st!=='table'||!d.lid||d.straw)return;if(!take('straw'))return toast('ストローがありません',1);G.shelf.push({k:'cola',ice:d.ice});G.drink={st:'none',ice:false,t:0,lid:false,straw:false};beep(880,.08);toast(`コーラ${d.ice?'':'（氷なし）'}完成`)},
+  drinkTrash(){waste('ドリンク',1,40);G.drink={st:'none',ice:false,t:0,lid:false,straw:false};beep(160,.2)},
+  // レジ
+  regAdd(k){G.reg.entry.push(k==='cola-'?{k:'cola',ice:false}:k==='cola'?{k:'cola',ice:true}:{k});beep(700,.03)},
+  regDel(){G.reg.entry.pop()},
+  regDine(v){G.reg.dine=v==='1'},
+  regOK(){const c=G.cust.find(x=>x.st==='line');if(!c)return;
+    if(!sameItems(c.items,G.reg.entry)||c.dine!==G.reg.dine){G.today.miss.reg++;c.w+=5;return toast('お客さん：「注文がちがいます」',1)}
+    const tot=total(c.items);
+    if(c.pay==='cash'){c.hand=Math.random()<.2?tot:tot<=1000&&Math.random()<.3?1000:Math.ceil(tot/1000)*1000+(Math.random()<.25?(tot>4000?5000:1000):0);G.reg.step='recv';G.reg.key=''}
+    else{G.reg.step='card';G.reg.key=''}},
+  key(v){const r=G.reg;if(r.key.length<6)r.key=(r.key+v).replace(/^0+/,'');beep(900,.02)},
+  keyC(){G.reg.key=''},
+  recvOK(){const c=G.cust.find(x=>x.st==='line');if(+G.reg.key!==c.hand){G.today.miss.change++;return toast('お預かり金額がちがいます',1)}
+    const due=c.hand-total(c.items);if(!due){finishPay(0);return}G.reg.step='change';G.reg.given=0},
+  coin(v){G.reg.given+=+v;beep(1200,.03)},
+  coinReset(){G.reg.given=0},
+  changeOK(){const c=G.cust.find(x=>x.st==='line'),due=c.hand-total(c.items),g=G.reg.given;
+    if(g!==due){G.today.miss.change++;toast(`お釣りミス（正しくは${yen(due)}）`,1)}
+    finishPay(due-g)},
+  cardGo(m){const c=G.cust.find(x=>x.st==='line');if(+G.reg.key!==total(c.items)){G.today.miss.change++;return toast('金額がちがいます',1)}
+    if(m!==c.pay&&!(c.pay==='touch'&&m==='card')){return toast(`お客さん：「${PAY[c.pay]}でお願いします」`,1)}
+    G.reg.step='proc';G.reg.pt=0},
+  // 提供
+  srvSel(id){id=+id;if(G.srv.sel===id)return;srvReset(true);G.srv.sel=id},
+  srvCont(v){if(G.srv.cont)return;if(v==='bag'&&!take('bag'))return toast('紙袋がありません',1);G.srv.cont=v;beep(500,.04)},
+  srvAdd(i){if(!G.srv.cont)return;G.srv.items.push(G.shelf.splice(+i,1)[0]);beep(650,.04)},
+  srvBack(i){G.shelf.push(G.srv.items.splice(+i,1)[0])},
+  srvGo(){const s=G.srv,c=G.cust.find(x=>x.id===s.sel);if(!c)return;
+    const contOK=(s.cont==='tray')===c.dine;
+    if(!sameItems(c.items,s.items)||!contOK){G.today.miss.serve++;c.w+=8;
+      if(!contOK&&s.cont==='bag')G.inv.bag&&G.inv.bag.length?G.inv.bag[G.inv.bag.length-1].q++:(G.inv.bag=[{q:1,exp:9999}]);
+      G.shelf.push(...s.items);G.srv={sel:c.id,cont:null,items:[]};return toast(!contOK?(c.dine?'お客さん：「店内で食べます」':'お客さん：「持ち帰りです」'):'お客さん：「注文とちがいます」',1)}
+    G.today.served++;G.today.times.push(c.w);G.today.sats.push(clamp(1-c.w/c.lim,0,1));c.st='gone';G.cust=G.cust.filter(x=>x.st!=='gone');
+    G.srv={sel:null,cont:null,items:[]};beep(988,.08);setTimeout(()=>beep(1318,.15),90);toast(`${c.no}番 提供しました。ありがとうございました！`)},
+  shelfTrash(){waste('完成品（作りすぎ）',G.shelf.length,G.shelf.length*100);G.shelf=[]},
+  // 在庫
+  expTrash(id){const x=expired(id);waste('期限切れ'+STOCK[id].n,x,x*STOCK[id].price);G.inv[id]=(G.inv[id]||[]).filter(l=>okLot(id,l))},
+  pcTab(v){pcTab=v},
+  ordQ(v){const[id,op]=v.split(':'),b=BUY.find(x=>x.id===id),price=(b.price??STOCK[id].price)*b.pack,q=G.pend[id]||0;
+    if(op==='+'){if(G.money<price)return toast('所持金が足りません',1);G.pend[id]=q+b.pack;G.money-=price;G.today.buy+=price}
+    else if(q){G.pend[id]=q-b.pack;G.money+=price;G.today.buy-=price}},
+};
+function grillBurnt(s){waste('こげたパティ',1,60);G.today.miss.cook++;s.st='empty';s.t=0;beep(160,.2)}
+
+/* ===== 描画 ===== */
+function set(el,html){if(last[el.id]!==html){el.innerHTML=html;last[el.id]=html}}
+function render(){
+  const top=$('#top'),back=$('#back');
+  if(scr==='title'||!G){top.hidden=true;back.hidden=true;set($('#view'),S.title()+cover());return}
+  top.hidden=false;
+  const open=G.phase==='open',line=G.cust.filter(c=>c.st==='line').length,wait=G.cust.filter(c=>c.st==='wait').length;
+  set($('#tb'),`<span class="day pop">${G.day}日目</span>${open?`<span class="clock pop">${hhmm(gameMin())}</span>`:`<span class="phase pop">${G.phase==='prep'?'開店準備':G.phase==='close'?'閉店作業':'営業結果'}</span>`}
+   <span class="st"><span>所持金</span><b>${yen(G.money)}</b></span><span class="st"><span>売上</span><b>${yen(G.today.sales)}</b></span><span class="st"><span>注文</span><b>${line+wait}</b></span>
+   ${btn(open?'pause':'quit','',open?'一時<br>停止':'タイトル','pz')}`);
+  set($('#notes'),G.phase==='result'?'':notes().map(n=>`<button class="nt ${n.l}" data-a="go" data-v="${n.go}">${esc(n.t)}</button>`).join(''));
+  back.hidden=scr==='kitchen'||scr==='result';back.dataset.v=G.phase==='result'?'result':'kitchen';back.textContent=G.phase==='result'?'営業結果へ戻る':'キッチンへ戻る';
+  set($('#view'),(S[scr]||S.kitchen)()+cover());
+}
+function cover(){
+  if(modal==='newgame')return `<div class="cover"><div class="card"><p><b>セーブデータを消して最初から始めますか？</b></p><div class="row" style="justify-content:center">${btn('modalNo','','やめる','btn sub')}${btn('newgame','','最初から','btn red')}</div></div></div>`;
+  if(paused&&G&&scr!=='title')return `<div class="cover"><div class="card"><p class="big pop">一時停止中</p><div class="row" style="justify-content:center">${btn('pause','','再開','btn red')}${btn('quit','','タイトルへ','btn sub')}</div><p class="mute">営業途中で終了すると、その日の開店前から再開します。</p></div></div>`;
+  return '';
+}
+addEventListener('pointerdown',e=>{if(e.target.closest('[data-a]'))pressing=true},true);
+addEventListener('pointercancel',()=>pressing=false,true);
+addEventListener('pointerup',()=>setTimeout(()=>pressing=false,0),true);
+addEventListener('click',e=>{
+  pressing=false;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const f=A[b.dataset.a];if(f){f(b.dataset.v);render()}
+});
+
+setInterval(tick,100);render();
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
