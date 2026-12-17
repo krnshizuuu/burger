@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ハンバーガー屋さん</title>
+<meta name="claude:search" content="お客さんの注文票を見ながら、バンズ・パティ・チーズ・レタス・トマトなどの具材を下から順番にタップして積み、制限時間60秒でできるだけ多くハンバーガーを作るスマホ向けのアクションゲーム。正解が続くとコンボでスコアが増え、間違えると作り直しになります。赤とからし色のダイナー風の画面で、ハイスコアは端末に保存されます。">
+<meta name="theme-color" content="#c8322b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="バーガー屋">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#c8322b;--redd:#8f1f1a;--mus:#f4b731;--cream:#fff4dc;--ink:#3a1f14;--wood:#b9773f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--red)}
+body{margin:0;min-height:100svh;color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ background:repeating-linear-gradient(90deg,var(--red) 0 34px,#d8443b 34px 68px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
+[hidden]{display:none!important}
+.pop{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
+main{max-width:560px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+.big{display:block;width:100%;min-height:60px;border-radius:999px;background:var(--mus);color:var(--ink);font-size:22px;box-shadow:0 6px 0 #b9811a,0 12px 20px -8px rgba(0,0,0,.4)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b9811a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+/* 具材の描き方（1em = 基準の大きさ） */
+.stk{display:flex;flex-direction:column-reverse;align-items:center;width:10em}
+.L{width:100%;margin-top:-.12em;position:relative}
+.L:last-child{margin-top:0}
+.bunB{height:1.1em;width:94%;background:linear-gradient(#e9a352,#c97b2c);border-radius:.25em .25em .7em .7em}
+.bunT{height:2.4em;width:96%;border-radius:5em 5em .35em .35em;background:radial-gradient(ellipse at 50% 120%,#c97b2c 30%,transparent 31%),radial-gradient(circle at 30% 35%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 55% 25%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 70% 45%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 42% 55%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 20% 60%,#fff3d6 .12em,transparent .13em),radial-gradient(circle at 82% 65%,#fff3d6 .12em,transparent .13em),linear-gradient(#f0b462,#d0852f);box-shadow:inset 0 -.25em 0 rgba(120,60,10,.25)}
+.patty{height:1.1em;width:100%;border-radius:.55em;background:radial-gradient(circle at 20% 40%,#7a4630 .1em,transparent .12em),radial-gradient(circle at 60% 60%,#7a4630 .1em,transparent .12em),radial-gradient(circle at 80% 30%,#7a4630 .08em,transparent .1em),linear-gradient(#6b3a24,#4a2415)}
+.cheese{height:.5em;width:102%;background:#f6c431;clip-path:polygon(0 0,100% 0,100% 100%,86% 100%,80% 210%,74% 100%,40% 100%,33% 260%,26% 100%,0 100%);overflow:visible;z-index:2}
+.cheese::after{content:"";position:absolute;left:24%;top:100%;width:10%;height:.55em;background:#f6c431;border-radius:0 0 .3em .3em}
+.lettuce{height:.6em;width:108%;background:radial-gradient(circle at 50% 0,#7fd14a .32em,transparent .33em) 0 0/.6em .6em repeat-x,linear-gradient(transparent 45%,#5fae32 45%);border-radius:.2em}
+.tomato{height:.55em;width:92%;display:flex;gap:4%}
+.tomato::before,.tomato::after{content:"";flex:1;border-radius:.3em;background:radial-gradient(circle at 50% 50%,#ff8a6e .12em,transparent .13em) 0 0/.8em 100%,#e0412f}
+.onion{height:.38em;width:90%;border-radius:.2em;background:repeating-linear-gradient(90deg,#f3e6f6 0 1.3em,#c79ad6 1.3em 1.45em);box-shadow:0 0 0 .08em #b688c8}
+.bacon{height:.42em;width:104%;border-radius:.3em;background:repeating-linear-gradient(90deg,#b8372c 0 .7em,#f0b7a0 .7em .95em,#c8473a .95em 1.6em);transform:rotate(-1.5deg)}
+.pickle{height:.38em;width:80%;background:radial-gradient(ellipse at center,#5e9a2a 45%,#3f7a1a 46%,#3f7a1a 60%,transparent 62%) 0 0/2em 100% repeat-x}
+.egg{height:.6em;width:88%;border-radius:1em;background:radial-gradient(ellipse at 50% 50%,#ffb51c .7em,#fffdf5 .74em)}
+
+/* タイトル */
+#title{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;color:var(--cream)}
+#title h1{margin:0;font-size:clamp(38px,11vw,54px);line-height:1.1;text-shadow:0 4px 0 var(--redd)}
+#title .sign{background:var(--cream);color:var(--red);padding:4px 18px;border-radius:999px;font-size:15px}
+.hero{font-size:clamp(17px,5.4vw,26px);margin:8px 0;filter:drop-shadow(0 14px 14px rgba(0,0,0,.3));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.howto{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 16px;font-size:15px;text-align:left;max-width:360px}
+.howto b{color:var(--mus)}
+#title .best{font-size:15px;opacity:.9}
+#title .big{max-width:320px}
+</style>
+<section id="title">
+  <span class="sign pop">OPEN</span>
+  <h1 class="pop">ハンバーガー<br>屋さん</h1>
+  <div class="hero"><div class="stk" id="heroStk"></div></div>
+  <div class="howto">注文票のとおりに、<b>下から順番</b>に具材をタップして積もう。60秒でたくさん作ろう。まちがえると作り直し！</div>
+  <button class="big pop" id="startBtn">お店をひらく</button>
+  <div class="best" id="bestT"></div>
+</section>
+
+<style>
+/* プレイ画面 */
+#play{flex:1;display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--cream);font-size:14px}
+.bar b{display:block;font-size:26px;line-height:1.1}
+.bar .r{text-align:right}
+.timer{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mus) var(--p,100%),rgba(0,0,0,.25) 0);font-size:26px}
+.timer span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--red)}
+.timer.low span{color:var(--mus);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+.counter{position:relative;flex:1;min-height:300px;border-radius:22px;background:var(--cream);box-shadow:inset 0 -70px 0 #e7cfa3,0 10px 0 var(--redd);display:grid;grid-template-columns:auto 1fr;gap:6px;padding:14px;overflow:hidden}
+.guest{display:flex;flex-direction:column;align-items:center;gap:8px;width:118px}
+.face{position:relative;width:74px;height:74px;border-radius:50%;background:#f6cfa6;transition:transform .2s}
+.face::before{content:"";position:absolute;inset:-6px -4px 44% -4px;border-radius:40px 40px 8px 8px;background:var(--hair,#4a2c1c)}
+.face i{position:absolute;top:42px;width:8px;height:9px;border-radius:50%;background:var(--ink)}
+.face i:nth-child(1){left:22px}.face i:nth-child(2){right:22px}
+.face u{position:absolute;left:28px;top:56px;width:18px;height:9px;border-radius:0 0 18px 18px;background:#b8402f}
+.face.mad u{top:60px;height:6px;border-radius:18px 18px 0 0}
+.face.happy{transform:translateY(-6px) rotate(-4deg)}
+.ticket{width:100%;background:#fff;border-radius:6px;padding:8px 6px 10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35);text-align:center;font-size:12px;transform:rotate(-2deg)}
+.ticket .stk{font-size:10.5px;margin:4px auto 0}
+.ticket .no{font-size:12px;color:var(--red)}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
+.plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;min-height:100%}
+.plate::after{content:"";width:13em;height:1.4em;border-radius:50%;background:radial-gradient(ellipse,#fff 55%,#d9d4ca 57%,#fff 70%);box-shadow:0 6px 10px -4px rgba(0,0,0,.35);font-size:15px;margin-top:-6px}
+.plate .stk{font-size:15px;position:relative;z-index:1}
+.plate .L{animation:drop .18s ease-out}
+@keyframes drop{from{transform:translateY(-40px);opacity:.3}}
+.plate.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+.msg{position:absolute;top:10px;right:12px;left:132px;text-align:center;font-size:24px;color:var(--red);opacity:0;transition:opacity .2s;z-index:3;text-shadow:0 2px 0 #fff}
+.msg.on{opacity:1}
+.combo{position:absolute;top:44px;right:14px;font-size:13px;background:var(--mus);border-radius:999px;padding:2px 10px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ing{background:var(--cream);border-radius:14px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 6px;font-size:12px;box-shadow:0 5px 0 var(--redd)}
+.ing:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
+.ing .stk{font-size:5.4px;width:10em;justify-content:center;min-height:2.6em}
+.tools{display:flex;gap:8px}
+.tools button{flex:1;min-height:44px;border-radius:999px;color:var(--cream);background:rgba(0,0,0,.22);font-size:14px}
+</style>
+<section id="play" hidden>
+  <div class="bar">
+    <div>スコア<b class="pop" id="scoreT">0</b></div>
+    <div class="timer pop" id="timer"><span id="timeT">60</span></div>
+    <div class="r">完成<b class="pop" id="madeT">0</b></div>
+  </div>
+  <div class="counter">
+    <div class="guest">
+      <div class="face" id="face"><i></i><i></i><u></u></div>
+      <div class="ticket"><div class="no pop" id="noT">注文 1</div><div class="stk" id="orderStk"></div></div>
+    </div>
+    <div class="side"><div class="plate" id="plate"><div class="stk" id="plateStk"></div></div></div>
+    <div class="msg pop" id="msg"></div>
+    <div class="combo pop" id="comboT" hidden></div>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="tools"><button id="trashBtn">作り直す</button><button id="soundBtn">音：オン</button><button id="quitBtn">閉店する</button></div>
+</section>
+
+<style>
+#result{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;color:var(--cream)}
+#result h2{margin:0;font-size:34px}
+.card{background:var(--cream);color:var(--ink);border-radius:22px;padding:18px 22px;width:min(100%,360px);box-shadow:0 10px 0 var(--redd)}
+.card .sc{font-size:56px;line-height:1.1;color:var(--red)}
+.card .row{display:flex;justify-content:space-between;border-top:2px dashed #e7cfa3;padding:8px 0;font-size:16px}
+.new{background:var(--mus);color:var(--ink);border-radius:999px;padding:2px 14px;font-size:15px}
+#result .big{max-width:320px}
+#result .link{color:var(--cream);text-decoration:underline;font-size:15px;min-height:44px}
+</style>
+<section id="result" hidden>
+  <h2 class="pop">本日の営業おわり</h2>
+  <div class="card">
+    <div>スコア</div>
+    <div class="sc pop" id="rScore">0</div>
+    <div id="rNew" hidden><span class="new pop">ハイスコア更新！</span></div>
+    <div class="row"><span>作ったバーガー</span><b id="rMade">0個</b></div>
+    <div class="row"><span>最大コンボ</span><b id="rCombo">0</b></div>
+    <div class="row"><span>ハイスコア</span><b id="rBest">0</b></div>
+  </div>
+  <button class="big pop" id="againBtn">もう一回</button>
+  <button class="link" id="homeBtn">タイトルへ</button>
+</section>
+
+</main>
+<script>
+{
+const ING={bunB:'下バンズ',patty:'パティ',cheese:'チーズ',lettuce:'レタス',tomato:'トマト',onion:'たまねぎ',bacon:'ベーコン',pickle:'ピクルス',egg:'たまご',bunT:'上バンズ'};
+const PAD=['bunB','patty','cheese','lettuce','tomato','onion','bacon','pickle','egg','bunT'];
+const MID=['patty','cheese','lettuce','tomato','onion','bacon','pickle','egg'];
+const HAIR=['#4a2c1c','#1f1a17','#c9862f','#7b3b2a','#e2c27a','#5b6c8f','#b04a6b'];
+const KEY='burger-best',TIME=60;
+const $=i=>document.getElementById(i);
+const stk=a=>a.map(k=>`<div class="L ${k}"></div>`).join('');
+let best=0;try{best=+localStorage.getItem(KEY)||0}catch(e){}
+let st=null,timer=0,sound=true,ac=null;
+
+$('heroStk').innerHTML=stk(['bunB','patty','cheese','lettuce','tomato','bunT']);
+$('pad').innerHTML=PAD.map(k=>`<button class="ing" data-k="${k}"><div class="stk">${stk([k])}</div>${ING[k]}</button>`).join('');
+const showBest=()=>$('bestT').textContent=best?`ハイスコア ${best}`:'';
+showBest();
+
+function beep(f,d=.08,type='sine',v=.15){
+  if(!sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+const show=id=>['title','play','result'].forEach(s=>$(s).hidden=s!==id);
+
+function newOrder(){
+  const n=Math.min(2+Math.floor(st.made/3),7);
+  const mid=[];for(let i=0;i<n;i++)mid.push(MID[Math.floor(Math.random()*MID.length)]);
+  if(!mid.includes('patty'))mid[Math.floor(Math.random()*n)]='patty';
+  st.order=['bunB',...mid,'bunT'];st.stack=[];
+  $('orderStk').innerHTML=stk(st.order);
+  $('plateStk').innerHTML='';
+  $('noT').textContent=`注文 ${st.made+1}`;
+  const f=$('face');f.className='face';f.style.setProperty('--hair',HAIR[Math.floor(Math.random()*HAIR.length)]);
+}
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove('on'),700)}
+function draw(){
+  $('scoreT').textContent=st.score;$('madeT').textContent=st.made;
+  const left=Math.max(0,Math.ceil(st.left));$('timeT').textContent=left;
+  $('timer').style.setProperty('--p',(st.left/TIME*100)+'%');$('timer').classList.toggle('low',st.left<=10);
+  const c=$('comboT');c.hidden=st.combo<2;c.textContent=`${st.combo} コンボ`;
+}
+function start(){
+  st={score:0,made:0,combo:0,maxCombo:0,left:TIME,order:[],stack:[],busy:false};
+  show('play');newOrder();draw();
+  let last=performance.now();clearInterval(timer);
+  timer=setInterval(()=>{const now=performance.now();st.left-=(now-last)/1000;last=now;if(st.left<=0){st.left=0;draw();end()}else draw()},100);
+}
+function tap(k){
+  if(!st||st.busy||st.left<=0)return;
+  const want=st.order[st.stack.length];
+  if(k===want){
+    st.stack.push(k);
+    $('plateStk').insertAdjacentHTML('beforeend',stk([k]));
+    beep(440+st.stack.length*60,.07,'triangle');
+    if(st.stack.length===st.order.length){
+      st.busy=true;st.made++;st.combo++;st.maxCombo=Math.max(st.maxCombo,st.combo);
+      const pts=st.order.length*10+(st.combo-1)*5;st.score+=pts;st.left=Math.min(TIME,st.left+2);
+      $('face').className='face happy';say(`+${pts} ありがとう！`);
+      beep(784,.1,'square',.08);setTimeout(()=>beep(1046,.15,'square',.08),90);
+      draw();setTimeout(()=>{st.busy=false;if(st.left>0)newOrder()},550);
+    }
+  }else{
+    st.combo=0;st.busy=true;
+    $('face').className='face mad';say('ちがうよ〜');beep(160,.25,'sawtooth',.12);
+    const p=$('plate');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
+    draw();setTimeout(()=>{st.busy=false;st.stack=[];$('plateStk').innerHTML='';$('face').className='face'},450);
+  }
+}
+function end(){
+  clearInterval(timer);if(!st)return;
+  const isNew=st.score>best;if(isNew){best=st.score;try{localStorage.setItem(KEY,best)}catch(e){}}
+  $('rScore').textContent=st.score;$('rMade').textContent=st.made+'個';$('rCombo').textContent=st.maxCombo;$('rBest').textContent=best;$('rNew').hidden=!isNew;
+  st=null;show('result');showBest();
+}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('.ing');if(b)tap(b.dataset.k)});
+$('startBtn').onclick=start;$('againBtn').onclick=start;
+$('homeBtn').onclick=()=>show('title');
+$('quitBtn').onclick=()=>{if(st){st.left=0;end()}};
+$('trashBtn').onclick=()=>{if(!st||st.busy)return;st.stack=[];$('plateStk').innerHTML='';beep(220,.08)};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'音：オン':'音：オフ'};
+addEventListener('keydown',e=>{const n=+e.key;if(st&&n>=0&&n<=9)tap(PAD[(n+9)%10])});
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
